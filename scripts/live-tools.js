@@ -1,4 +1,4 @@
-// منطق الأدوات المباشرة (تفقيط، آيبان، جوال، هوية). يعمل في المتصفح، وتختبره scripts/test-live-tools.mjs.
+// منطق الأدوات المباشرة (تفقيط، آيبان، جوال، هوية، رمز الفاتورة). يعمل في المتصفح، وتختبره scripts/test-live-tools.mjs.
 // يطابق أكواد المكتبة: tafqit-sar و validate-saudi-iban و saudi-phone-normalize و validate-saudi-id.
 (function (root) {
   var latin = function (s) {
@@ -99,12 +99,70 @@
     return sum % 10 === 0 ? { valid: true, type: s[0] === '1' ? 'مواطن' : 'مقيم' } : { valid: false };
   }
 
-  var api = { latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId };
+  // رمز الفاتورة المبسطة (المرحلة الأولى): خمسة حقول بصيغة TLV ثم Base64
+  function zatca(values) {
+    var enc = new root.TextEncoder(), bytes = [];
+    values.forEach(function (value, i) {
+      var v = enc.encode(String(value));
+      if (v.length > 255) throw new Error('الحقل أطول من 255 بايت');
+      bytes.push(i + 1, v.length);
+      for (var j = 0; j < v.length; j++) bytes.push(v[j]);
+    });
+    return root.btoa(String.fromCharCode.apply(null, bytes));
+  }
+
+  function wireZatca(form) {
+    var f = function (n) { return form.querySelector('[name="' + n + '"]'); };
+    var out = form.querySelector('output'), qr = form.querySelector('.qr'), txt = form.querySelector('textarea'), res = form.querySelector('.res');
+    var vatTouched = false;
+    var money = function (v) { var s = latin(v).replace(/[\s,٬]/g, '').replace(/٫/g, '.'); return /^\d+(\.\d+)?$/.test(s) ? Number(s).toFixed(2) : null; };
+    function run() {
+      var seller = f('seller').value.trim(), vatNo = latin(f('vatNumber').value).replace(/\s/g, ''), time = f('time').value, total = money(f('total').value);
+      if (!vatTouched) f('vat').value = total ? (Number(total) * 15 / 115).toFixed(2) : '';
+      var vat = money(f('vat').value);
+      if (!seller || !vatNo || !time || total === null || vat === null) { res.hidden = true; out.textContent = 'عبّئ الحقول كلها ليظهر الرمز.'; out.className = ''; return; }
+      if (!/^3\d{13}3$/.test(vatNo)) { res.hidden = true; out.textContent = 'الرقم الضريبي 15 رقماً يبدأ بـ 3 وينتهي بـ 3.'; out.className = 'no'; return; }
+      var stamp = new Date(time.slice(0, 16) + ':00+03:00').toISOString().replace('.000', '');
+      var code;
+      try { code = zatca([seller, vatNo, stamp, total, vat]); } catch (e) { res.hidden = true; out.textContent = e.message; out.className = 'no'; return; }
+      txt.value = code;
+      res.hidden = false;
+      out.className = 'ok';
+      out.textContent = 'الإجمالي ' + total + ' ريال، منها ضريبة ' + vat;
+      if (!root.qrcode) { qr.textContent = 'تعذّر تحميل راسم الرمز، لكن نص Base64 جاهز أدناه.'; return; }
+      var q = root.qrcode(0, 'M');
+      q.addData(code);
+      q.make();
+      var url = q.createDataURL(8, 32);
+      qr.textContent = '';
+      var img = root.document.createElement('img');
+      img.src = url;
+      img.alt = 'رمز QR للفاتورة';
+      var a = root.document.createElement('a');
+      a.href = url;
+      a.download = 'zatca-qr.gif';
+      a.className = 'btn pri';
+      a.textContent = 'تنزيل صورة الرمز';
+      qr.append(img, a);
+    }
+    form.addEventListener('input', function (e) { if (e.target.name === 'vat') vatTouched = e.target.value !== ''; run(); });
+    var copy = form.querySelector('[data-copy]');
+    copy.addEventListener('click', function () {
+      if (root.navigator.clipboard) root.navigator.clipboard.writeText(txt.value).then(function () { copy.textContent = 'تم النسخ ✓'; setTimeout(function () { copy.textContent = 'نسخ نص Base64'; }, 1500); });
+      else txt.select();
+    });
+    var now = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16);
+    if (!f('time').value) f('time').value = now;
+    run();
+  }
+
+  var api = { latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
   root.SLive = api;
 
   // ربط الصفحة: <div class="lt" data-tool="...">
   var box = root.document && root.document.querySelector('.lt[data-tool]');
   if (!box) return;
+  if (box.getAttribute('data-tool') === 'zatca') { wireZatca(box); return; }
   var inp = box.querySelector('input'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
   var kind = box.getAttribute('data-tool');
   var show = {
