@@ -16,6 +16,53 @@ export default function extra({ page, write, esc, NAME, SITE, SUGGEST, DATA, ROO
   const crumb = (t) => `<div class="crumb"><a href="/">${NAME}</a> / ${t}</div>`;
   const add = (p, o) => { write(p.replace(/^\//, '') + 'index.html', page({ ...o, path: p })); urls.push(p); };
 
+  // ---------- مجموعات البيانات وأدوات التقييم العربية (تُحقق من الروابط في 29-11-2026) ----------
+  const HF = 'https://huggingface.co/datasets/', SP = 'https://huggingface.co/spaces/', GH = 'https://github.com/';
+  const row = ([name, url, text, note]) => `<li><a href="${url}" rel="noopener" target="_blank"><bdi dir="ltr">${esc(name)}</bdi></a><small>${esc(text)}</small>${note ? `<small><b>الرخصة:</b> <bdi>${esc(note)}</bdi></small>` : ''}</li>`;
+  const sec = (title, items) => `<h2>${title}</h2><ul class="l">${items.map(row).join('')}</ul>`;
+  add('/datasets/', {
+    title: `مجموعات البيانات العربية وأدوات التقييم | ${NAME}`,
+    description: 'دليل عربي مختصر لأشهر مجموعات البيانات العربية المفتوحة ولوحات تقييم النماذج وأدوات معالجة العربية، مع رخصة كل مجموعة.',
+    body: `${crumb('بيانات وتقييم')}<h1>بيانات عربية وأدوات تقييم</h1><p class="lead">دليل مختصر لمن يبني أو يقيّم نموذجاً يتعامل مع العربية. تأكدنا من أن الروابط تعمل في 29 نوفمبر 2026. الرخص منقولة من صفحة كل مجموعة، فراجعها بنفسك قبل أي استخدام، خاصة التجاري.</p>
+${sec('بيانات للتدريب على التعليمات', [
+  ['CohereLabs/aya_dataset', HF + 'CohereLabs/aya_dataset', 'أزواج سؤال وجواب كتبها وراجعها متطوعون بعدة لغات منها العربية (نحو 204 آلاف زوج لكل اللغات).', 'Apache 2.0'],
+  ['arbml/CIDAR', HF + 'arbml/CIDAR', '10,000 تعليمة ومخرجاتها بالعربية مع مراعاة السياق الثقافي.', 'Apache 2.0'],
+])}
+${sec('بيانات لقياس أداء النماذج', [
+  ['MBZUAI/ArabicMMLU', HF + 'MBZUAI/ArabicMMLU', 'أسئلة اختيار من متعدد من اختبارات مدرسية وغيرها في دول عربية.', 'CC BY-NC 4.0 (غير تجاري)'],
+  ['CohereLabs/include-base-44', HF + 'CohereLabs/include-base-44', 'أسئلة معرفة واستدلال من اختبارات محلية بـ44 لغة، وفيها قسم للعربية.', 'Apache 2.0'],
+  ['arbml/CIDAR-EVAL-100', HF + 'arbml/CIDAR-EVAL-100', '100 تعليمة عن الثقافة العربية لاختبار ملاءمة الإجابات.', 'Apache 2.0'],
+  ['facebook/xnli', HF + 'facebook/xnli', 'استنتاج منطقي بين جملتين مترجم إلى عدة لغات منها العربية.', 'غير مذكورة في البطاقة'],
+  ['hsseinmz/arcd', HF + 'hsseinmz/arcd', 'فهم المقروء: 1,395 سؤالاً على مقالات من ويكيبيديا العربية.', 'MIT'],
+])}
+${sec('نصوص عربية متنوعة', [
+  ['wikimedia/wikipedia', HF + 'wikimedia/wikipedia', 'نصوص ويكيبيديا منظفة، وللعربية قسم باسم يبدأ بالتاريخ وينتهي بـ ar.', 'CC BY-SA و GFDL'],
+  ['abuelkhair-corpus/arabic_billion_words', HF + 'abuelkhair-corpus/arabic_billion_words', 'أكثر من خمسة ملايين مقال صحفي عربي.', 'غير معروفة'],
+  ['arbml/ashaar', HF + 'arbml/ashaar', 'شعر عربي: أكثر من 254 ألف قصيدة.', 'للبحث والتطوير حسب البطاقة'],
+  ['komari6/ajgt_twitter_ar', HF + 'komari6/ajgt_twitter_ar', '1,800 تغريدة بالفصحى واللهجة الأردنية مصنفة إيجابياً وسلبياً.', 'غير معروفة'],
+])}
+${sec('لوحات ترتيب النماذج العربية', [
+  ['Open Arabic LLM Leaderboard', SP + 'OALL/Open-Arabic-LLM-Leaderboard', 'ترتيب النماذج اللغوية على اختبارات عربية.'],
+  ['SILMA Arabic LLM Leaderboard', SP + 'silma-ai/Arabic-LLM-Leaderboard', 'ترتيب آخر للنماذج العربية.'],
+  ['Arabic Tokenizers Leaderboard', SP + 'MohamedRashad/arabic-tokenizers-leaderboard', 'مقارنة المُرمِّزات (tokenizers) على النص العربي.'],
+  ['Arabic IR Leaderboard', SP + 'Navid-AI/The-Arabic-IR-Leaderboard', 'ترتيب نماذج الاسترجاع والبحث بالعربية، مفيد لمشاريع RAG.'],
+])}
+${sec('أدوات ومكتبات', [
+  ['CAMeL Tools', GH + 'CAMeL-Lab/camel_tools', 'أدوات معالجة العربية من مختبر CAMeL في جامعة نيويورك أبوظبي.', 'MIT'],
+  ['PyArabic', GH + 'linuxscout/pyarabic', 'مكتبة بايثون للتعامل مع الحروف والتشكيل.', 'GPL-3.0'],
+  ['Mishkal', GH + 'linuxscout/mishkal', 'تشكيل النص العربي آلياً.', 'GPL-3.0'],
+  ['lm-evaluation-harness', GH + 'EleutherAI/lm-evaluation-harness', 'إطار شائع لتشغيل اختبارات التقييم على النماذج.', 'MIT'],
+  ['LightEval', GH + 'huggingface/lighteval', 'أداة تقييم من Hugging Face.', 'MIT'],
+])}
+<h2>مثال: تحميل مجموعة بايثون</h2><pre dir="ltr"><code>pip install datasets
+
+from datasets import load_dataset
+cidar = load_dataset("arbml/CIDAR")
+include_ar = load_dataset("CohereLabs/include-base-44", "Arabic")
+print(cidar)</code></pre>
+<p class="lead">تعرف مجموعة أو أداة عربية تستحق الإضافة؟ <a href="${SUGGEST}" target="_blank" rel="noopener">اقترحها</a>.</p>`,
+  });
+
   // ---------- الأدوات ----------
   add('/tools/', {
     title: `أدوات للمطور العربي | ${NAME}`,

@@ -127,11 +127,11 @@ ${FONT}
 <style>${CSS}</style>
 </head>
 <body>
-<header><a class="logo" href="/"><span class="mark" aria-hidden="true">س</span>${NAME}</a><span class="sp"></span><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/faq/">الأسئلة</a><a href="${REPO}" rel="noopener">GitHub</a><a href="${SUGGEST}" target="_blank" rel="noopener">اقترح برومبت</a></header>
+<header><a class="logo" href="/"><span class="mark" aria-hidden="true">س</span>${NAME}</a><span class="sp"></span><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="${REPO}" rel="noopener">GitHub</a><a href="${SUGGEST}" target="_blank" rel="noopener">اقترح برومبت</a></header>
 <main>
 ${body}
 </main>
-<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="${SUGGEST}" target="_blank" rel="noopener">اقترح برومبت</a><a href="/about/" rel="author">إعداد: ${AUTHOR}</a></nav></footer>
+<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="${SUGGEST}" target="_blank" rel="noopener">اقترح برومبت</a><a href="/about/" rel="author">إعداد: ${AUTHOR}</a></nav></footer>
 </body>
 </html>`;
 
