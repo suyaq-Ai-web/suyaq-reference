@@ -88,7 +88,8 @@ const catNames = Object.keys(byCat);
 
 let app = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/^\uFEFF/, '');
 const homeTitle = `${NAME} — ${TAGLINE}`;
-const homeDesc = `${DATA.length} برومبتاً وكوداً عربياً جاهزاً للنسخ والتجربة: مراجعة كود، تلخيص، لهجات، SQL، معالجة النص العربي وأكثر. مجاناً ومفتوح المصدر.`;
+const nPrompts = DATA.filter((d) => d.type === 'prompt').length;
+const homeDesc = `${nPrompts} برومبتاً و${DATA.length - nPrompts} كوداً بالعربية، جاهزة للنسخ والتجربة: مراجعة كود، تلخيص، لهجات، SQL، معالجة النص العربي وأكثر. مجاناً ومفتوح المصدر.`;
 const homeLd = [
 { '@context': 'https://schema.org', '@type': 'WebSite', author: { '@id': AUTHOR_ID }, creator: { '@id': AUTHOR_ID }, name: NAME, alternateName: ['Suyaq', 'سياق', 'سياق AI'], url: SITE + '/', inLanguage: 'ar', description: homeDesc, publisher: { '@type': 'Person', name: 'Khalil Alshamardal' } },
 { '@context': 'https://schema.org', '@type': 'CollectionPage', name: homeTitle, url: SITE + '/', inLanguage: 'ar', hasPart: DATA.slice(0, 20).map((d) => ({ '@type': 'CreativeWork', name: d.title, url: SITE + d.url })) },
@@ -112,7 +113,7 @@ header{display:flex;flex-wrap:wrap;row-gap:6px;gap:16px;align-items:center;paddi
 header .sp{flex:1}main{max-width:860px;margin:0 auto;padding:28px 20px 70px}
 .crumb{color:var(--mut);font-size:14px;margin-bottom:10px}h1{font-size:28px;line-height:1.4;margin-bottom:8px}h2{font-size:19px;margin:30px 0 10px}
 .pill{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--mut);margin-inline-end:6px}
-.lead{color:var(--mut);margin:10px 0 18px}pre{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:14px;line-height:1.7;direction:auto;text-align:start}
+.lead{color:var(--mut);margin:10px 0 18px}pre{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:14px;line-height:1.7;text-align:start}pre[dir=ltr]{direction:ltr;text-align:left}
 pre.ar,pre.ar code{font-family:inherit;font-size:15.5px;line-height:2}.btn{display:inline-flex;gap:8px;border:1px solid var(--bd);background:var(--p2);color:var(--tx);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer;margin:12px 8px 0 0}.btn.pri{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:600}
 ul.l{list-style:none;padding:0}ul.l li{padding:10px 0;border-bottom:1px solid var(--bd)}ul.l small{color:var(--mut);display:block}footer{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--p1) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:999px;padding:4px;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}footer nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}footer nav::-webkit-scrollbar{display:none}footer a{color:var(--mut);text-decoration:none!important;font-size:13px;padding:5px 12px;border-radius:999px}footer a:hover{color:var(--tx);background:var(--p2)}body{padding-bottom:70px}`;
 
@@ -120,7 +121,7 @@ const FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link r
 const page = ({ title, description, path: p, type, ld, body }) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-${head({ title, description, path: p, type, ld })}
+${head({ title, description, path: p, type, ld: ld || (p === '/404.html' ? [] : [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: SITE + p, inLanguage: 'ar', isPartOf: { '@type': 'WebSite', name: NAME, url: SITE + '/' } }]) })}
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 ${FONT}
 <style>${CSS}</style>
@@ -143,7 +144,7 @@ for (const d of DATA) {
 const related = DATA.filter((x) => x.cat === d.cat && x.id !== d.id).slice(0, 6);
 const isP = d.type === 'prompt';
 const vars = isP ? [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))] : [];
-const title = d.title.length > 40 ? `${d.title} | ${NAME}` : `${d.title} — ${isP ? 'برومبت عربي جاهز' : `كود ${d.lang} جاهز`} | ${NAME}`;
+const title = d.title.length > 40 ? `${d.title} | ${NAME}` : !isP && d.title.endsWith(`(${d.lang})`) ? `${d.title} — كود جاهز | ${NAME}` : `${d.title} — ${isP ? 'برومبت عربي جاهز' : `كود ${d.lang} جاهز`} | ${NAME}`;
 const description = clip(`${d.title}: ${isP ? 'برومبت عربي جاهز للنسخ والتجربة. ' : `كود ${d.lang} جاهز للنسخ. `}${d.desc}`, 158);
 const ld = [
 { '@context': 'https://schema.org', '@type': isP ? 'CreativeWork' : 'SoftwareSourceCode', author: { '@type': 'Person', '@id': AUTHOR_ID, name: AUTHOR, url: SITE + '/about/' }, name: d.title, description: d.desc, inLanguage: 'ar', url: SITE + d.url, genre: d.cat, ...(isP ? { text: d.body } : { programmingLanguage: d.lang, codeSampleType: 'snippet', text: d.body }), isPartOf: { '@type': 'WebSite', name: NAME, url: SITE + '/' }, license: 'https://opensource.org/licenses/MIT' },
@@ -158,7 +159,7 @@ const body = `<div class="crumb"><a href="/">${NAME}</a> / <a href="/c/${slugOf(
 <p style="font-size:13px;opacity:.8;margin:8px 0">إعداد: <a href="/about/" rel="author">${AUTHOR}</a></p>
 <p class="lead">${esc(d.desc)}</p>
 ${vars.length ? `<h2>املأ المتغيرات</h2><style>.vf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 18px}.vf label{display:block;font-size:13px;margin-bottom:4px;opacity:.8}.vf textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:9px;padding:8px 12px}#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);background:#17171c;border:1px solid #2a2a33;color:#4ade9e;padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}#toast.s{opacity:1;transform:translate(-50%,0)}</style><div class="vf" id="vf">${vars.map((v, i) => `<div><label for="v${i}">${esc(v)}</label><textarea id="v${i}" data-k="${esc(v)}" rows="${v === 'المدخل' ? 4 : 1}" placeholder="…"></textarea></div>`).join('')}</div>` : ''}
-<pre id="body" class="${isP ? 'ar' : ''}"${vars.length ? ` data-src="${esc(d.body)}"` : ''}><code>${esc(d.body)}</code></pre><div id="toast" role="status"></div>
+<pre id="body" ${isP ? 'class="ar"' : 'dir="ltr"'}${vars.length ? ` data-src="${esc(d.body)}"` : ''}><code>${esc(d.body)}</code></pre><div id="toast" role="status"></div>
 <button class="btn pri" id="cp" type="button">نسخ</button><a class="btn" href="/#${d.id}">جرّبه في المكتبة التفاعلية</a>${isP ? '<a class="btn" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">جرّب في ChatGPT</a><a class="btn" id="cl" href="https://claude.ai/new" target="_blank" rel="noopener">جرّب في Claude</a><a class="btn" id="gm" href="https://gemini.google.com/app" target="_blank" rel="noopener">جرّب في Gemini</a>' : ''}<button class="btn" id="sh" type="button">مشاركة</button>
 ${vars.length ? `<h2>المتغيرات</h2><p class="lead">يحتوي على: ${vars.map((v) => `<code>{{${esc(v)}}}</code>`).join('، ')} — استبدلها بمدخلاتك.</p>` : ''}
 ${isP ? `<p class="lead" style="margin-top:24px"><a href="/guide/">طريقة الاستخدام ونصائح وأمثلة API</a></p>` : ''}<h2>المزيد من ${esc(d.cat)}</h2><ul class="l">${related.map((r) => `<li><a href="${r.url}">${esc(r.title)}</a><small>${esc(r.kind)}</small></li>`).join('')}</ul>
@@ -178,12 +179,12 @@ const first = DATA.find((d) => d.type === 'prompt') || DATA[0];
 const apiBody = `<div class="crumb"><a href="/">${NAME}</a> / API</div>
 <h1>واجهة سِياق للمطورين</h1>
 <p class="lead">كل برومبت وكود في سِياق متاح كـ JSON نظيف، مجاناً وبدون مفتاح، ويدعم CORS من أي موقع.</p>
-<h2>القائمة الكاملة</h2><pre><code>GET ${SITE}/api/v1/snippets.json</code></pre>
-<h2>عنصر واحد</h2><pre><code>GET ${SITE}/api/v1/snippets/{id}.json</code></pre>
-<h2>مثال</h2><pre><code>curl ${SITE}/api/v1/snippets/${first.id}.json</code></pre>
-<pre><code>${esc(JSON.stringify(snip(first), null, 2))}</code></pre>
+<h2>القائمة الكاملة</h2><pre dir="ltr"><code>GET ${SITE}/api/v1/snippets.json</code></pre>
+<h2>عنصر واحد</h2><pre dir="ltr"><code>GET ${SITE}/api/v1/snippets/{id}.json</code></pre>
+<h2>مثال</h2><pre dir="ltr"><code>curl ${SITE}/api/v1/snippets/${first.id}.json</code></pre>
+<pre dir="ltr"><code>${esc(JSON.stringify(snip(first), null, 2))}</code></pre>
 <h2>الحقول</h2><p class="lead">id، title، description، type (prompt أو code)، category، language، content، variables (مصفوفة أسماء المتغيرات)، url، api، license.</p>
-<h2>استبدال المتغيرات</h2><pre><code>fetch('${SITE}/api/v1/snippets/${first.id}.json').then(r => r.json()).then(s => {
+<h2>استبدال المتغيرات</h2><pre dir="ltr"><code>fetch('${SITE}/api/v1/snippets/${first.id}.json').then(r => r.json()).then(s => {
 const text = s.content.replace(/\\{\\{(.+?)\\}\\}/g, (m, k) => values[k] ?? m);
 });</code></pre>
 <p class="lead">الترخيص MIT. الشيفرة على <a href="${REPO}" rel="noopener">GitHub</a>.</p>`;
@@ -249,5 +250,5 @@ const scriptHashes = (() => {
   })(DIST);
   return [...set].sort().join(' ');
 })();
-write('_redirects', Object.entries(REMOVED).flatMap(([a, b]) => ['/p/' + a + ' /p/' + b + '/ 301', '/p/' + a + '/ /p/' + b + '/ 301']).concat(['/api/v1/snippets /api/v1/snippets.json 301', '/api/v1/snippets/ /api/v1/snippets.json 301']).join(String.fromCharCode(10)) + String.fromCharCode(10)); write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Strict-Transport-Security: max-age=31536000\n  Cross-Origin-Opener-Policy: same-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self' ${scriptHashes} https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n/data.js\n  Content-Type: text/javascript; charset=utf-8\n  Cache-Control: public, max-age=0, must-revalidate\n/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=3600\n/p/*\n  Cache-Control: public, max-age=3600\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n`);
+write('_redirects', Object.entries(REMOVED).flatMap(([a, b]) => ['/p/' + a + ' /p/' + b + '/ 301', '/p/' + a + '/ /p/' + b + '/ 301']).concat(Object.entries(REMOVED).map(([a, b]) => '/api/v1/snippets/' + a + '.json /api/v1/snippets/' + b + '.json 301'), ['/api/v1/snippets /api/v1/snippets.json 301', '/api/v1/snippets/ /api/v1/snippets.json 301']).join(String.fromCharCode(10)) + String.fromCharCode(10)); write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Strict-Transport-Security: max-age=31536000\n  Cross-Origin-Opener-Policy: same-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self' ${scriptHashes} https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n/data.js\n  Content-Type: text/javascript; charset=utf-8\n  Cache-Control: public, max-age=0, must-revalidate\n/api/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=3600\n/p/*\n  Cache-Control: public, max-age=3600\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n`);
 console.log(`✅ ${DATA.length} عنصر → ${DATA.length} صفحة + ${catNames.length} تصنيف + sitemap/robots/rss/404 → dist/`);
