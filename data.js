@@ -334,3 +334,12 @@ window.DATA.push(...[{"id":"tafqit-sar","type":"code","cat":"أرقام وتوا
 // مستوى كل كود
 window.LEVELS={"arabic-digits-to-western-python":"مبتدئ","arabic-digits-to-western-javascript":"مبتدئ","remove-tashkeel":"مبتدئ","count-arabic-words":"مبتدئ","split-arabic-sentences":"مبتدئ","has-arabic":"مبتدئ","format-numbers-arabic":"مبتدئ","hijri-date":"مبتدئ","non-empty-lines":"مبتدئ","dedupe-keep-order":"مبتدئ","batch-list":"مبتدئ","top-words":"مبتدئ","read-utf8-arabic-file":"مبتدئ","write-arabic-jsonl":"مبتدئ","western-digits-to-arabic":"مبتدئ","truncate-words-python":"مبتدئ","truncate-words-javascript":"مبتدئ","count-letters":"مبتدئ","reading-time":"مبتدئ","detect-text-direction":"مبتدئ","wrap-rtl":"مبتدئ","arabic-relative-time":"مبتدئ","arabic-list-format":"مبتدئ","format-sar-currency":"مبتدئ","average-sentence-length":"مبتدئ","arabic-month-date":"مبتدئ","copy-to-clipboard":"مبتدئ","rows-to-csv":"مبتدئ","tfidf-char-ngrams":"متقدم","mini-arabic-search":"متقدم","tafqit-sar":"متقدم","zatca-qr-tlv":"متقدم","elasticsearch-arabic-analyzer":"متقدم","postgres-arabic-search":"متقدم","arabic-rag-chunking":"متقدم","match-arabic-names-english":"متقدم","arabic-search-typescript":"متقدم","laravel-saudi-phone-rule":"متقدم"};
 window.DATA.forEach(d=>{if(d.type==="code")d.level=window.LEVELS[d.id]||"متوسط"});
+// review-2026-11-29-b
+(function(){var f=function(i){return window.DATA.find(function(d){return d.id===i})};
+var r=f("saudi-reply");
+r.body="أنت موظف خدمة عملاء سعودي. اكتب رداً على الرسالة التالية بلهجة سعودية بيضاء مهذبة تصلح للعمل.\n- الرد قصير ومباشر: من سطرين إلى أربعة.\n- ابدأ بتحية قصيرة، ثم أجب عن المطلوب، ثم الخطوة التالية.\n- لا تخترع أسعاراً أو مواعيد غير مذكورة في الرسالة، واسأل عنها إن لزم.\n- دون كلمات سوقية ولا مبالغة في الاعتذار.\n\nمثال على النبرة: «هلا والله، أبشر. نراجع طلبك ونرد عليك اليوم.»\n\nالرسالة:\n{{المدخل}}";
+var c=f("format-sar-currency");
+c.note=(c.note?c.note+" ":"")+"رمز الريال السعودي الجديد أضيف في يونيكود 17.0 (U+20C1)، ويحتاج خطاً يدعمه، وقد لا تعرضه Intl في متصفحك بعد فتظهر «ر.س.». لا تعتمد عليه في الفواتير قبل أن تتأكد من ظهوره عند عملائك.";
+["saudi-phone-normalize"].forEach(function(i){var d=f(i);d.note+=" ولا تتحقق من مقدمة المشغل بعد الرقم 5."});
+})();
+
