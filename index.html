@@ -185,7 +185,7 @@ mark{background:var(--sf-bg);color:inherit;border-radius:3px;padding:0 1px}
 .mbar{display:none}
 
 /* ========= التذييل والتنبيه ========= */
-.feat{padding:14px 24px;border-bottom:1px solid var(--ln)}.feat-in{max-width:1180px;margin:0 auto;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}.feat a{flex:1 0 180px;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--tx);background:var(--s1)}.feat a:hover{border-color:var(--em)}.feat b{display:block;font-size:14.5px}.feat small{color:var(--mu);font-size:12.5px}
+.feat{padding:14px 24px;border-bottom:1px solid var(--ln)}.feat-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.feat h2{max-width:1180px;margin:0 auto 10px;font-size:14px;font-weight:600;color:var(--mu)}.feat a{min-width:0;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--tx);background:var(--s1)}.feat a:hover{border-color:var(--em)}.feat b{display:block;font-size:14.5px}.feat small{color:var(--mu);font-size:12.5px}
 .about{max-width:820px;margin:0 auto;padding:40px 24px 60px;border-top:1px solid var(--ln)}.about h2{font-size:22px;margin-bottom:10px}.about h3{font-size:17px;margin:22px 0 6px}.about p{color:var(--mu);margin-bottom:10px}.about a{color:var(--em)}
 .foot{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:35;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--s1) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--ln2);border-radius:999px;box-shadow:var(--shadow);padding:4px}
 .foot-in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
@@ -216,6 +216,8 @@ body.lock .foot{display:none}
   body.lock{overflow:hidden}
 }
 @media (max-width:960px){.qc{width:44px;height:44px}.fmt{padding:8px 12px}}
+@media (max-width:760px){.feat{padding:12px 14px}.feat-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.feat a{padding:8px 10px}.feat b{font-size:13.5px}.feat small{font-size:11.5px}}
+@media (min-width:961px){.chips{flex-wrap:wrap;overflow:visible;mask-image:none}}
 @media (max-width:520px){.foot{bottom:8px}.top{gap:8px;padding:0 12px}.gh{padding:7px 9px}.sbox{height:54px}.hero h1{font-size:33px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -245,7 +247,7 @@ body.lock .foot{display:none}
   </div>
 </section>
 
-<nav class="feat" aria-label="مختارات للمطور"><div class="feat-in">
+<nav class="feat" aria-label="مختارات للمطور"><h2>مختارات للمطور</h2><div class="feat-in">
   <a href="/p/arabic-normalize-python/"><b>تطبيع النص العربي</b><small>Python و JavaScript</small></a>
   <a href="/p/saudi-phone-normalize/"><b>رقم الجوال السعودي</b><small>توحيد وتحقق</small></a>
   <a href="/p/tafqit-sar/"><b>تفقيط الريال</b><small>للفواتير والشيكات</small></a>
