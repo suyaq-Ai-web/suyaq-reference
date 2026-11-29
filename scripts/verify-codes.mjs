@@ -40,4 +40,5 @@ for (const [id, t] of Object.entries(TESTS)) {
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`نجح ${ok} · تُخطّي ${skipped} · ناتج مختلف ${differs.length} · فشل ${failed.length}`);
 if (differs.length) console.log('ناتج مختلف (قد يعود لإصدار ICU):', differs.join(' '));
-if (failed.length) { failed.forEach((f) => console.error(f)); process.exit(1); }
+if (failed.length) { failed.forEach((f) => { console.error(f); if (process.env.GITHUB_ACTIONS) console.log('::error::' + f.replace(/?
+/g, ' ')); }); process.exit(1); }
