@@ -40,6 +40,15 @@
     box: box,
     copy: function (id) { if (!id || counted[id]) return; counted[id] = 1; send(id, 'copy').catch(function () {}); }
   };
+  // «الأكثر نسخاً» في الرئيسية: يظهر فقط عند وجود ثلاثة عناصر على الأقل بأرقام حقيقية
+  var top = document.getElementById('topc');
+  if (top && window.DATA) fetch('/x/top').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+    var list2 = list.map(function (x) { return window.DATA.find(function (d) { return d.id === x.id; }); }).filter(Boolean);
+    if (list2.length < 3) return;
+    var p = top.querySelector('p');
+    list2.forEach(function (d) { var a = document.createElement('a'); a.href = '/p/' + d.id + '/'; a.textContent = d.title; p.appendChild(a); });
+    top.hidden = false;
+  }, function () {});
   var slot = document.getElementById('stats');
   if (slot) {
     var id = slot.getAttribute('data-id');
