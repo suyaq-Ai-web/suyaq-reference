@@ -286,6 +286,7 @@ body.lock .foot{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
+<script src="/stats.js"></script>
 <script>
 (function(){var f=document.getElementById('feat'),p=document.getElementById('fprev'),n=document.getElementById('fnext');if(!f)return;var upd=function(){var x=Math.abs(f.scrollLeft),max=f.scrollWidth-f.clientWidth;p.hidden=x<4;n.hidden=x>max-4};var go=function(d){f.scrollBy({left:d*Math.max(200,f.clientWidth*0.8),behavior:'smooth'})};n.onclick=function(){go(-1)};p.onclick=function(){go(1)};f.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();setTimeout(upd,400)})();
 (function(){
@@ -392,7 +393,7 @@ function renderList(){
     tg.append(el('span','tag',d.cat));if(d.lang)tg.append(el('span','tag lang',d.lang));if(d.level)tg.append(el('span','tag',d.level));const nv=d.vars?d.vars.length:0;if(nv>1)tg.append(el('span','tag vars',nv===2?'متغيران تعبّئهما':nv+' متغيرات تعبّئها'));if(st.fav.includes(d.id))tg.append(el('span','tag fav','★ محفوظ'));
     rb.append(h,p,tg);rb.addEventListener('click',e=>{e.preventDefault();open(d.id,true)});
     const qc=el('button','qc');qc.type='button';qc.setAttribute('aria-label','نسخ «'+d.title+'»');qc.append(svg('copy'));
-    qc.addEventListener('click',ev=>{ev.stopPropagation();clip(d.type==='code'?d.body:fill(d,{})).then(()=>{qc.classList.add('ok');qc.textContent='';qc.append(svg('ok'));toast('نُسخ «'+d.title+'»');setTimeout(()=>{qc.classList.remove('ok');qc.textContent='';qc.append(svg('copy'))},1400)},()=>toast('تعذّر النسخ، افتح العنصر وانسخه يدوياً'))});
+    qc.addEventListener('click',ev=>{ev.stopPropagation();clip(d.type==='code'?d.body:fill(d,{})).then(()=>{window.SStats&&SStats.copy(d.id);qc.classList.add('ok');qc.textContent='';qc.append(svg('ok'));toast('نُسخ «'+d.title+'»');setTimeout(()=>{qc.classList.remove('ok');qc.textContent='';qc.append(svg('copy'))},1400)},()=>toast('تعذّر النسخ، افتح العنصر وانسخه يدوياً'))});
     r.append(rb,qc);r.addEventListener('click',e=>{if(e.target===r)open(d.id,true)});frag.append(r)});
   box.append(frag);return L;
 }
@@ -436,7 +437,7 @@ function paint(){
 }
 function doCopy(btn){
   const d=cur();if(!d)return;
-  clip(copyText(d)).then(()=>{toast(d.vars.length&&d.vars.some(v=>!(st.vals[v]||'').trim())&&st.fmt==='text'?'نُسخ، وبعض المتغيرات لم تُعبّأ بعد':'نُسخ إلى الحافظة');
+  clip(copyText(d)).then(()=>{window.SStats&&SStats.copy(d.id);toast(d.vars.length&&d.vars.some(v=>!(st.vals[v]||'').trim())&&st.fmt==='text'?'نُسخ، وبعض المتغيرات لم تُعبّأ بعد':'نُسخ إلى الحافظة');
     document.querySelectorAll('.js-copy').forEach(b=>{const l=b.querySelector('span');if(l){l.textContent='نُسخ';setTimeout(()=>l.textContent='نسخ',1400)}})},()=>toast('تعذّر النسخ، حدّد النص وانسخه يدوياً'));
 }
 function btn(label,cls,icon,fn){const b=el('button','btn'+(cls?' '+cls:''));b.type='button';if(icon)b.append(svg(icon));const s=el('span',null,label);b.append(s);b.addEventListener('click',fn);return b}
@@ -485,7 +486,7 @@ function buildDetail(){
   /* شريط الجوال */
   const mbar=el('div','mbar');mbar.append(btn('نسخ','pri js-copy','copy',doCopy));
   if(d.type==='prompt'){const a=el('a','btn','افتح في ChatGPT');a.target='_blank';a.rel='noopener';const set=()=>{const t=fill(d,st.vals),q=encodeURIComponent(t);a.href=q.length>6000?'https://chatgpt.com/':'https://chatgpt.com/?q='+q;return q.length>6000?t:null};a.addEventListener('click',()=>{const t=set();if(t)clip(t).then(()=>toast('النص طويل: نسخناه، الصقه في المحادثة'))});set();mbar.append(a)}
-  box.append(back,crumb,h,dd,acts,mh,rel,mbar);
+  box.append(back,crumb,h,dd,acts,mh);if(window.SStats)box.append(SStats.box(d.id));box.append(rel,mbar);
   paint();
 }
 
