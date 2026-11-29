@@ -147,7 +147,7 @@ for (const d of DATA) {
 const related = DATA.filter((x) => x.cat === d.cat && x.id !== d.id).slice(0, 6);
 const isP = d.type === 'prompt';
 const ex = EXAMPLES[d.id];
-const exHtml = !ex ? '' : `<h2>مثال</h2>${ex.parts.map(([label, dir, text]) => `<h3 style="font-size:15px;margin:14px 0 6px">${label}</h3><pre dir="${dir}"${dir === 'rtl' ? ' class="ar ex"' : ''}><code>${dir === 'ltr' ? isoAr(esc(text)) : exRtl(esc(text))}</code></pre>`).join('')}<p class="lead" style="font-size:13.5px">${ex.real ? 'هذا ناتج تشغيل فعلي للكود أعلاه.' : 'مثال توضيحي كُتب للشرح، والناتج الفعلي يختلف من نموذج لآخر.'}</p>`;
+const exHtml = !ex ? '' : `<h2>مثال</h2>${ex.parts.map(([label, dir, text]) => `<h3 style="font-size:15px;margin:14px 0 6px">${label}</h3><pre dir="${dir}"${dir === 'rtl' ? ' class="ar ex"' : ''}><code>${dir === 'ltr' ? isoAr(esc(text)) : exRtl(esc(text))}</code></pre>`).join('')}<p class="lead" style="font-size:13.5px">${ex.note || (ex.real ? 'هذا ناتج تشغيل فعلي للكود أعلاه.' : 'مثال توضيحي كُتب للشرح، والناتج الفعلي يختلف من نموذج لآخر.')}</p>`;
 const vars = isP ? [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))] : [];
 const title = d.title.length > 40 ? `${d.title} | ${NAME}` : !isP && d.title.endsWith(`(${d.lang})`) ? `${d.title} — كود جاهز | ${NAME}` : `${d.title} — ${isP ? 'برومبت عربي جاهز' : `كود ${d.lang} جاهز`} | ${NAME}`;
 const description = clip(`${d.title}: ${isP ? 'برومبت عربي جاهز للنسخ والتجربة. ' : `كود ${d.lang} جاهز للنسخ. `}${d.desc}`, 158);
