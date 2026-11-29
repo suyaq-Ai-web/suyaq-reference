@@ -175,13 +175,99 @@
     return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { dateStyle: 'full', timeZone: 'UTC' }).format(date);
   }
 
-  var api = { normalize: normalize, hijri: hijri, latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
+  // ضريبة القيمة المضافة 15٪ بالهللات. mode: 'add' تضاف على المبلغ، 'incl' المبلغ شاملها
+  function vat(input, mode) {
+    var m = latin(input).replace(/[\s,٬]/g, '').replace(/٫/g, '.').match(/^(\d*)(?:\.(\d*))?$/);
+    if (!m || (!m[1] && !m[2])) return null;
+    var frac = (m[2] || '') + '000';
+    var h = Number(m[1] || 0) * 100 + Number(frac.slice(0, 2)) + (frac.charAt(2) >= '5' ? 1 : 0);
+    if (h >= 1e14) return null;
+    var net = mode === 'incl' ? Math.floor((h * 200 + 115) / 230) : h;
+    var tax = mode === 'incl' ? h - net : Math.floor((h * 15 + 50) / 100);
+    var f = function (x) { return (x / 100).toFixed(2); };
+    return { net: f(net), vat: f(tax), total: f(net + tax) };
+  }
+
+  // رابط محادثة واتساب. الأرقام السعودية بأي صيغة، وغيرها يبدأ بـ + أو 00
+  function waLink(number, message) {
+    var d = phone(number);
+    if (d) d = d.slice(1);
+    else {
+      var s = latin(number).replace(/[\s\-()]/g, '');
+      var m = s.match(/^(?:\+|00)(\d{8,15})$/);
+      if (!m) return null;
+      d = m[1];
+    }
+    return 'https://wa.me/' + d + (message ? '?text=' + encodeURIComponent(message) : '');
+  }
+
+  function copyBtn(btn, get) {
+    var label = btn.textContent;
+    btn.addEventListener('click', function () {
+      if (root.navigator.clipboard) root.navigator.clipboard.writeText(get()).then(function () { btn.textContent = 'تم النسخ ✓'; setTimeout(function () { btn.textContent = label; }, 1500); }, function () {});
+    });
+  }
+
+  function wireVat(box) {
+    var inp = box.querySelector('[name="amount"]'), out = box.querySelector('output'), res = box.querySelector('.res');
+    var cur = null;
+    function run() {
+      var mode = box.querySelector('[name="mode"]:checked').value;
+      cur = inp.value.trim() ? vat(inp.value, mode) : null;
+      res.hidden = !cur;
+      out.className = inp.value.trim() && !cur ? 'no' : '';
+      out.textContent = inp.value.trim() && !cur ? 'اكتب مبلغاً بالأرقام، مثل 100' : '';
+      out.hidden = !out.textContent;
+      if (!cur) return;
+      res.querySelector('[data-k="net"]').textContent = cur.net;
+      res.querySelector('[data-k="vat"]').textContent = cur.vat;
+      res.querySelector('[data-k="total"]').textContent = cur.total;
+      res.querySelector('[data-k="words"]').textContent = tafqit(cur.total) || '';
+    }
+    box.addEventListener('input', run);
+    box.addEventListener('change', run);
+    copyBtn(box.querySelector('[data-copy]'), function () { return 'المبلغ قبل الضريبة: ' + cur.net + '\nالضريبة 15٪: ' + cur.vat + '\nالإجمالي: ' + cur.total; });
+    run();
+  }
+
+  function wireWa(box) {
+    var num = box.querySelector('[name="number"]'), msg = box.querySelector('[name="message"]'), out = box.querySelector('output'), res = box.querySelector('.res');
+    var link = res.querySelector('input'), open = res.querySelector('a'), qr = res.querySelector('.qr');
+    function run() {
+      var url = num.value.trim() ? waLink(num.value, msg.value.trim()) : null;
+      res.hidden = !url;
+      out.textContent = url ? '' : num.value.trim() ? 'رقم غير مكتمل. السعودي مثل 0551234567، وغيره يبدأ بمفتاح الدولة مع +' : '';
+      out.className = out.textContent ? 'no' : '';
+      out.hidden = !out.textContent;
+      if (!url) return;
+      link.value = url;
+      open.href = url;
+      qr.textContent = '';
+      if (!root.qrcode) return;
+      try {
+        var q = root.qrcode(0, 'M');
+        q.addData(url);
+        q.make();
+        var img = root.document.createElement('img');
+        img.src = q.createDataURL(6, 24);
+        img.alt = 'رمز QR لرابط واتساب';
+        qr.appendChild(img);
+      } catch (e) { qr.textContent = 'الرسالة طويلة على رمز QR، لكن الرابط يعمل.'; }
+    }
+    box.addEventListener('input', run);
+    copyBtn(res.querySelector('[data-copy]'), function () { return link.value; });
+    run();
+  }
+
+  var api = { vat: vat, waLink: waLink, normalize: normalize, hijri: hijri, latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
   root.SLive = api;
 
   // ربط الصفحة: <div class="lt" data-tool="...">
   var box = root.document && root.document.querySelector('.lt[data-tool]');
   if (!box) return;
   if (box.getAttribute('data-tool') === 'zatca') { wireZatca(box); return; }
+  if (box.getAttribute('data-tool') === 'vat') { wireVat(box); return; }
+  if (box.getAttribute('data-tool') === 'wa') { wireWa(box); return; }
   var inp = box.querySelector('input,textarea'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
   var kind = box.getAttribute('data-tool');
   var show = {

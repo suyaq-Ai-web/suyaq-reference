@@ -26,3 +26,5 @@ jobs:
         run: node scripts/test-live-tools.mjs
       - name: كود درس البوت
         run: node scripts/test-files-bot.mjs
+      - name: الإخفاء والضريبة وواتساب
+        run: node scripts/test-mask.mjs
