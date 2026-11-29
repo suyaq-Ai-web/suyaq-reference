@@ -268,11 +268,51 @@ $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').v
 السؤال: {{السؤال}}</code></pre>`,
   });
 
+  // ---------- MCP ودرسان عمليان ----------
+  const botCode = fs.readFileSync(path.join(ROOT, 'scripts', 'files-bot.mjs'), 'utf8').replace(/\r\n/g, '\n');
+  const pre = (t) => `<pre dir="ltr"><code>${esc(t)}</code></pre>`;
+  const article = (p, headline, o) => add(p, { ...o, ld: [{ '@context': 'https://schema.org', '@type': 'TechArticle', headline, inLanguage: 'ar', datePublished: '2026-11-29', url: SITE + p, author: { '@type': 'Person', name: 'خليل عبدالرحمن الشمردل' } }] });
+
+  article('/mcp/', 'خادم MCP لمكتبة سِياق', {
+    title: `MCP بالعربي: ما هو، وخادم مكتبة سِياق | ${NAME}`,
+    description: 'شرح مبسط لبروتوكول MCP بالعربية، وخادم محلي مجاني يجعل Claude وCursor يبحثان في برومبتات وأكواد سِياق.',
+    body: `${crumb('MCP')}<h1>MCP بالعربي</h1><p class="lead">MCP (Model Context Protocol) طريقة موحدة تربط مساعد الذكاء الاصطناعي بأدوات وبيانات خارجية. بدل أن تنسخ وتلصق، يطلب المساعد ما يحتاجه من الأداة مباشرة.</p>
+<h2>خادم سِياق</h2><p class="lead">خادم صغير يعمل على جهازك، بدون مكتبات إضافية وبدون مفاتيح. فيه أداتان:</p>
+<ul class="l"><li><bdi dir="ltr">search_suyaq</bdi><small>يبحث في البرومبتات والأكواد.</small></li><li><bdi dir="ltr">get_suyaq_item</bdi><small>يجلب نص عنصر بمعرّفه، مع متغيراته وملاحظاته.</small></li></ul>
+<p><a class="btn pri" href="/blog/connect-claude/">اربطه بـ Claude خطوة بخطوة</a></p>
+<h2>أمثلة لما تقوله للمساعد</h2><ul class="l"><li>«ابحث في سِياق عن كود يتحقق من الآيبان وأضفه لمشروعي»</li><li>«هات برومبت الرد على شكوى عميل من سِياق»</li><li>«وش عند سِياق لتطبيع النص العربي؟»</li></ul>
+<p class="lead">الخادم يقرأ نسخة المكتبة التي على جهازك، فحدّثها بأمر <code>git pull</code>. وللوصول من غير MCP انظر <a href="/api/">واجهة JSON</a>.</p>`,
+  });
+
+  article('/blog/connect-claude/', 'كيف تربط مكتبة سِياق بـ Claude', {
+    title: `كيف تربط مكتبة سِياق بـ Claude وCursor | ${NAME}`,
+    description: 'درس خطوة بخطوة: تشغيل خادم MCP لمكتبة سِياق وربطه بتطبيق Claude للكمبيوتر أو Claude Code أو Cursor.',
+    body: `${crumb('<a href="/blog/">مقالات</a> / ربط Claude')}<h1>كيف تربط مكتبة سِياق بـ Claude</h1><p class="lead">تحتاج: <bdi>Git</bdi> و<bdi>Node.js 18</bdi> أو أحدث. الوقت: خمس دقائق تقريباً.</p>
+<h2>1. انسخ المكتبة</h2>${pre('git clone https://github.com/suyaq-Ai-web/suyaq-reference.git')}<p class="lead">احفظ المسار الكامل للملف <code>mcp/server.mjs</code> داخل المجلد.</p>
+<h2>2. اختر تطبيقك</h2><h3>Claude للكمبيوتر</h3><p class="lead">من الإعدادات ← Developer ← Edit Config، ثم أضف (وغيّر المسار لمسارك):</p>${pre('{\n  "mcpServers": {\n    "suyaq": {\n      "command": "node",\n      "args": ["C:/Users/NAME/suyaq-reference/mcp/server.mjs"]\n    }\n  }\n}')}<p class="lead">أغلق التطبيق تماماً وافتحه من جديد.</p>
+<h3>Claude Code</h3>${pre('claude mcp add suyaq -- node /full/path/suyaq-reference/mcp/server.mjs')}
+<h3>Cursor</h3><p class="lead">أنشئ الملف <code>.cursor/mcp.json</code> في مشروعك بالمحتوى نفسه الذي في إعداد Claude للكمبيوتر.</p>
+<h2>3. جرّب</h2><p class="lead">اكتب: «ابحث في سِياق عن كود التفقيط». سيطلب المساعد إذنك لاستخدام الأداة أول مرة.</p>
+<h2>إذا ما اشتغل</h2><ul class="l"><li>تأكد أن المسار كامل وصحيح<small>على ويندوز استخدم / بدل \\ داخل ملف الإعداد.</small></li><li>تأكد من Node<small>الأمر <bdi dir="ltr">node -v</bdi> يجب أن يعطي 18 أو أعلى.</small></li><li>جرّب الخادم وحده<small>الأمر <bdi dir="ltr">node mcp/server.mjs</bdi> يبقى منتظراً دون رسائل خطأ، وهذا طبيعي.</small></li></ul>
+<p class="lead"><a href="/mcp/">عن MCP وخادم سِياق</a></p>`,
+  });
+
+  article('/blog/files-bot/', 'كيف تبني بوت يجيب من ملفاتك بالعربي', {
+    title: `ابنِ بوت يجيب من ملفاتك بالعربي (RAG) | ${NAME}`,
+    description: 'درس عملي بكود كامل: بوت صغير يقرأ ملفاتك النصية ويجيب بالعربية منها فقط، باستخدام Cloudflare Workers AI.',
+    body: `${crumb('<a href="/blog/">مقالات</a> / بوت من ملفاتك')}<h1>كيف تبني بوت يجيب من ملفاتك بالعربي</h1><p class="lead">ملف واحد بلغة JavaScript، بدون مكتبات. يقرأ ملفاتك، ويجد المقاطع المناسبة للسؤال، ويجيب منها فقط.</p>
+<h2>1. ما تحتاج</h2><ul class="l"><li>Node.js 18 أو أحدث</li><li>حساب Cloudflare<small>خدمة Workers AI فيها حصة يومية مجانية. من لوحة التحكم خذ Account ID، وأنشئ API Token بصلاحية Workers AI.</small></li><li>مجلد <code>docs</code> فيه ملفات <code>txt</code> أو <code>md</code></li></ul>
+<h2>2. الكود</h2><p class="lead">احفظه باسم <code>bot.mjs</code>:</p>${pre(botCode)}
+<h2>3. شغّله</h2><p class="lead">ويندوز (PowerShell):</p>${pre('$env:CF_ACCOUNT_ID="..."\n$env:CF_API_TOKEN="..."\nnode bot.mjs "كم مدة الضمان؟"')}<p class="lead">ماك ولينكس:</p>${pre('export CF_ACCOUNT_ID=...\nexport CF_API_TOKEN=...\nnode bot.mjs "كم مدة الضمان؟"')}
+<h2>4. انتبه</h2><ul class="l"><li>لا تكتب المفتاح داخل الكود<small>ولا ترفعه إلى GitHub.</small></li><li>ملفاتك تُرسل إلى الخدمة<small>لا تجرّبه على بيانات سرية أو شخصية دون إذن.</small></li><li>يعيد التضمين كل تشغيل<small>للملفات الكثيرة احفظ المتجهات في ملف.</small></li></ul>
+<p class="lead">اختبرنا منطق الكود أمام خادم محلي يقلّد الواجهة. وقياس نماذج التضمين على العربية والسعودية في <a href="/rag/">دليل RAG</a>.</p>`,
+  });
+
   // ---------- مقالات ----------
   add('/blog/', {
     title: `مقالات سِياق للمطور العربي | ${NAME}`,
     description: 'مقالات قصيرة عملية عن العربية في الذكاء الاصطناعي: التطبيع والتوكنز.',
-    body: `${crumb('مقالات')}<h1>مقالات</h1><ul class="l"><li><a href="/rag/">دليل RAG بالعربية: كود وقياس فعلي</a><small>29 نوفمبر 2026</small></li><li><a href="/blog/arabic-normalization/">كيف تطبّع النص العربي قبل البحث؟</a><small>29 نوفمبر 2026</small></li><li><a href="/tokens/">كم يستهلك العربي من التوكنز؟</a><small>29 نوفمبر 2026</small></li></ul>`,
+    body: `${crumb('مقالات')}<h1>مقالات</h1><ul class="l"><li><a href="/blog/connect-claude/">كيف تربط مكتبة سِياق بـ Claude</a><small>29 نوفمبر 2026</small></li><li><a href="/blog/files-bot/">كيف تبني بوت يجيب من ملفاتك بالعربي</a><small>29 نوفمبر 2026</small></li><li><a href="/rag/">دليل RAG بالعربية: كود وقياس فعلي</a><small>29 نوفمبر 2026</small></li><li><a href="/blog/arabic-normalization/">كيف تطبّع النص العربي قبل البحث؟</a><small>29 نوفمبر 2026</small></li><li><a href="/tokens/">كم يستهلك العربي من التوكنز؟</a><small>29 نوفمبر 2026</small></li></ul>`,
   });
   add('/blog/arabic-normalization/', {
     title: `كيف تطبّع النص العربي قبل البحث؟ | ${NAME}`,
