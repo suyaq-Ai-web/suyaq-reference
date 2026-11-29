@@ -28,3 +28,5 @@ jobs:
         run: node scripts/test-files-bot.mjs
       - name: الإخفاء والضريبة وواتساب
         run: node scripts/test-mask.mjs
+      - name: بوت المتجر
+        run: node scripts/test-store-bot.mjs
