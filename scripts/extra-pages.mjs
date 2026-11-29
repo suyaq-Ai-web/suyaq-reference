@@ -238,11 +238,41 @@ $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').v
     body: `${crumb('دليل النماذج')}<h1>دليل النماذج العربية</h1><p><a class="btn pri" href="/compare/">قارن النماذج بالتكلفة على نصك</a></p><p class="lead">نماذج مفتوحة الأوزان تدعم العربية. البيانات من صفحة كل نموذج على Hugging Face، وآخر تحقق في 29 نوفمبر 2026. لم نقارن جودتها بأنفسنا؛ راجع <a href="/datasets/">لوحات الترتيب</a> وجرّبها على مهمتك.</p><ul class="l">${models.map(([n, id, org, use, lic, mod]) => `<li><a href="${HFM}${id}" rel="noopener" target="_blank"><bdi dir="ltr">${n}</bdi></a><small>${org} · ${use}</small><small><b>الرخصة:</b> <bdi>${lic}</bdi> · <b>آخر تحديث:</b> <bdi dir="ltr">${mod}</bdi></small></li>`).join('')}</ul><p class="lead">راجع الرخصة قبل أي استخدام تجاري، فبعضها له شروط خاصة.</p>`,
   });
 
+  // ---------- دليل RAG العربي ----------
+  const RAG = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'rag.json'), 'utf8'));
+  const ragCode = fs.readFileSync(path.join(ROOT, 'scripts', 'rag-sample.mjs'), 'utf8').replace(/\r\n/g, '\n');
+  const ragRows = RAG.results.map((r) => `<tr><td><bdi>${esc(r.model)}</bdi></td><td>${r.normalized ? 'بعد التطبيع' : 'كما هو'}</td><td><bdi dir="ltr">${r.fusha.top1} / ${RAG.passages}</bdi></td><td><bdi dir="ltr">${r.fusha.top3} / ${RAG.passages}</bdi></td><td><bdi dir="ltr">${r.saudi.top1} / ${RAG.passages}</bdi></td><td><bdi dir="ltr">${r.saudi.top3} / ${RAG.passages}</bdi></td></tr>`).join('');
+  const bge = RAG.results.find((r) => r.model === 'BGE-M3' && !r.normalized);
+  const missed = bge.saudi.miss.map((i) => `<li><bdi>${esc(RAG.set[i][2])}</bdi><small>المقطع الصحيح: ${esc(RAG.set[i][0])}</small></li>`).join('');
+  add('/rag/', {
+    title: `دليل RAG بالعربية: كود وقياس فعلي | ${NAME}`,
+    description: 'كيف تبني بحثاً في المستندات العربية (RAG): الخطوات، وكود JavaScript، وقياس فعلي لثلاثة نماذج تضمين على أسئلة بالفصحى واللهجة السعودية.',
+    ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: 'دليل RAG بالعربية: كود وقياس فعلي', inLanguage: 'ar', datePublished: '2026-11-29', url: SITE + '/rag/', author: { '@type': 'Person', name: 'خليل عبدالرحمن الشمردل' } }],
+    body: `${crumb('<a href="/blog/">مقالات</a> / دليل RAG')}<h1>دليل RAG بالعربية</h1><p class="lead">RAG يعني: تبحث في مستنداتك عن المقاطع المناسبة للسؤال، ثم تعطيها للنموذج ليجيب منها فقط.</p>
+<style>.cm .wrap{overflow-x:auto}.cm table{width:100%;border-collapse:collapse;font-size:14px}.cm th,.cm td{border-bottom:1px solid var(--bd);padding:10px 8px;text-align:right;white-space:nowrap}.cm th{color:var(--mut)}</style>
+<h2>النتيجة أولاً</h2><p class="lead">قسنا ثلاثة نماذج تضمين على ${RAG.passages} مقطعاً من متجر خيالي، ولكل مقطع سؤال بالفصحى وسؤال باللهجة السعودية. «الأول» يعني أن المقطع الصحيح جاء في المرتبة الأولى.</p>
+<div class="cm"><div class="wrap"><table><thead><tr><th>النموذج</th><th>النص</th><th>فصحى: الأول</th><th>فصحى: ضمن 3</th><th>سعودي: الأول</th><th>سعودي: ضمن 3</th></tr></thead><tbody>${ragRows}</tbody></table></div></div>
+<ul class="l"><li>اللهجة أصعب من الفصحى في كل النماذج<small>لا تختبر نظامك بأسئلة فصحى فقط.</small></li><li>التطبيع لم يفد دائماً<small>حسّن نموذجاً وأضعف آخر. جرّب بالطريقتين على بياناتك ولا تفترض.</small></li><li>أخذ ثلاثة مقاطع أفضل من مقطع واحد<small>ضمن أول 3 النتيجة أعلى من المرتبة الأولى وحدها.</small></li></ul>
+<p class="lead">حدود القياس: عينة صغيرة، ومقاطع قصيرة وأسئلة كتبها مساعد ذكاء اصطناعي، وتشغيلة واحدة على Cloudflare Workers AI يوم 29-11-2026. لا يصلح ترتيباً عاماً للنماذج.</p>
+<h2>أسئلة سعودية أخطأ فيها BGE-M3 في المرتبة الأولى</h2><ul class="l">${missed}</ul>
+<h2>1. استخراج النص</h2><p class="lead">ملفات PDF العربية تعطي أحياناً أشكال العرض (ﻻ) أو حروفاً مقلوبة الترتيب. اطبع عينة من الناتج وراجعها بعينك قبل أي خطوة، وطبّق NFKC. وإن كان الملف صوراً فتحتاج تعرّفاً ضوئياً (OCR).</p>
+<h2>2. التقطيع</h2><p class="lead">قطّع على حدود الجمل والفقرات لا على عدد حروف أعمى، واترك تداخلاً بسيطاً: ${link('arabic-rag-chunking')}.</p>
+<h2>3. التضمين والاسترجاع والقياس</h2><pre dir="ltr"><code>${esc(ragCode)}</code></pre>
+<h2>4. اختبر على أسئلتك</h2><p class="lead">اكتب 50 سؤالاً من أسئلة عملائك الحقيقية (بدون بياناتهم الشخصية)، وحدد المقطع الصحيح لكل سؤال، ثم احسب <code>recallAtK</code> قبل كل تغيير وبعده.</p>
+<h2>5. الإجابة</h2><pre dir="rtl" class="ar"><code>أجب عن السؤال من المقاطع التالية فقط. إن لم تجد الإجابة فيها فقل: «لا أجد هذا في المستندات».
+اذكر رقم المقطع الذي أخذت منه.
+
+المقاطع:
+{{المقاطع}}
+
+السؤال: {{السؤال}}</code></pre>`,
+  });
+
   // ---------- مقالات ----------
   add('/blog/', {
     title: `مقالات سِياق للمطور العربي | ${NAME}`,
     description: 'مقالات قصيرة عملية عن العربية في الذكاء الاصطناعي: التطبيع والتوكنز.',
-    body: `${crumb('مقالات')}<h1>مقالات</h1><ul class="l"><li><a href="/blog/arabic-normalization/">كيف تطبّع النص العربي قبل البحث؟</a><small>29 نوفمبر 2026</small></li><li><a href="/tokens/">كم يستهلك العربي من التوكنز؟</a><small>29 نوفمبر 2026</small></li></ul>`,
+    body: `${crumb('مقالات')}<h1>مقالات</h1><ul class="l"><li><a href="/rag/">دليل RAG بالعربية: كود وقياس فعلي</a><small>29 نوفمبر 2026</small></li><li><a href="/blog/arabic-normalization/">كيف تطبّع النص العربي قبل البحث؟</a><small>29 نوفمبر 2026</small></li><li><a href="/tokens/">كم يستهلك العربي من التوكنز؟</a><small>29 نوفمبر 2026</small></li></ul>`,
   });
   add('/blog/arabic-normalization/', {
     title: `كيف تطبّع النص العربي قبل البحث؟ | ${NAME}`,
