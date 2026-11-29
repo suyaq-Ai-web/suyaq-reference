@@ -30,6 +30,7 @@ const DATA = ctx.window.DATA; const REMOVED = ctx.window.REMOVED || {}; const SU
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const isoAr = (h) => h.replace(/&quot;((?:(?!&quot;)[^\n])*)&quot;/g, (m, t) => (/[\u0600-\u06FF]/.test(t) ? `&quot;<bdi>${t}</bdi>&quot;` : m)).replace(/'([^'\n]*)'/g, (m, t) => (/[\u0600-\u06FF]/.test(t) ? `'<bdi>${t}</bdi>'` : m));
+const exRtl = (h) => h.split('\n').map((l) => l.replace(/^([\u0600-\u06FF ]+: )([\x20-\x7E]*[A-Za-z][\x20-\x7E]*)$/, '$1<bdi dir="ltr">$2</bdi>')).join('\n');
 const clip = (s, n) => { s = s.replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
 
 // slug لكل تصنيف
@@ -115,7 +116,7 @@ header{display:flex;flex-wrap:wrap;row-gap:6px;gap:16px;align-items:center;paddi
 header .sp{flex:1}main{max-width:860px;margin:0 auto;padding:28px 20px 70px}
 .crumb{color:var(--mut);font-size:14px;margin-bottom:10px}h1{font-size:28px;line-height:1.4;margin-bottom:8px}h2{font-size:19px;margin:30px 0 10px}
 .pill{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--mut);margin-inline-end:6px}
-.lead{color:var(--mut);margin:10px 0 18px}pre{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:14px;line-height:1.7;text-align:start}pre[dir=ltr]{direction:ltr;text-align:left}
+.lead{color:var(--mut);margin:10px 0 18px}pre{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:14px;line-height:1.7;text-align:start}pre[dir=ltr]{direction:ltr;text-align:left}pre.ex code{display:block;unicode-bidi:plaintext}
 pre.ar,pre.ar code{font-family:inherit;font-size:15.5px;line-height:2}.btn{display:inline-flex;gap:8px;border:1px solid var(--bd);background:var(--p2);color:var(--tx);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer;margin:12px 8px 0 0}.btn.pri{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:600}
 ul.l{list-style:none;padding:0}ul.l li{padding:10px 0;border-bottom:1px solid var(--bd)}ul.l small{color:var(--mut);display:block}footer{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--p1) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:999px;padding:4px;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}footer nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}footer nav::-webkit-scrollbar{display:none}footer a{color:var(--mut);text-decoration:none!important;font-size:13px;padding:5px 12px;border-radius:999px}footer a:hover{color:var(--tx);background:var(--p2)}body{padding-bottom:70px}`;
 
@@ -146,7 +147,7 @@ for (const d of DATA) {
 const related = DATA.filter((x) => x.cat === d.cat && x.id !== d.id).slice(0, 6);
 const isP = d.type === 'prompt';
 const ex = EXAMPLES[d.id];
-const exHtml = !ex ? '' : `<h2>مثال</h2>${ex.parts.map(([label, dir, text]) => `<h3 style="font-size:15px;margin:14px 0 6px">${label}</h3><pre dir="${dir}"${dir === 'rtl' ? ' class="ar"' : ''}><code>${dir === 'ltr' ? isoAr(esc(text)) : esc(text)}</code></pre>`).join('')}<p class="lead" style="font-size:13.5px">${ex.real ? 'هذا ناتج تشغيل فعلي للكود أعلاه.' : 'مثال توضيحي كُتب للشرح، والناتج الفعلي يختلف من نموذج لآخر.'}</p>`;
+const exHtml = !ex ? '' : `<h2>مثال</h2>${ex.parts.map(([label, dir, text]) => `<h3 style="font-size:15px;margin:14px 0 6px">${label}</h3><pre dir="${dir}"${dir === 'rtl' ? ' class="ar ex"' : ''}><code>${dir === 'ltr' ? isoAr(esc(text)) : exRtl(esc(text))}</code></pre>`).join('')}<p class="lead" style="font-size:13.5px">${ex.real ? 'هذا ناتج تشغيل فعلي للكود أعلاه.' : 'مثال توضيحي كُتب للشرح، والناتج الفعلي يختلف من نموذج لآخر.'}</p>`;
 const vars = isP ? [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))] : [];
 const title = d.title.length > 40 ? `${d.title} | ${NAME}` : !isP && d.title.endsWith(`(${d.lang})`) ? `${d.title} — كود جاهز | ${NAME}` : `${d.title} — ${isP ? 'برومبت عربي جاهز' : `كود ${d.lang} جاهز`} | ${NAME}`;
 const description = clip(`${d.title}: ${isP ? 'برومبت عربي جاهز للنسخ والتجربة. ' : `كود ${d.lang} جاهز للنسخ. `}${d.desc}`, 158);
