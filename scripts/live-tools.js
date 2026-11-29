@@ -156,19 +156,40 @@
     run();
   }
 
-  var api = { latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
+  // يطابق arabic-normalize-javascript
+  function normalize(s) {
+    return String(s).normalize('NFKC')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[إأآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // تقويم أم القرى من تاريخ ميلادي بصيغة YYYY-MM-DD (بتوقيت UTC ظهراً حتى لا ينزاح اليوم)
+  function hijri(value) {
+    var m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    var date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
+    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { dateStyle: 'full', timeZone: 'UTC' }).format(date);
+  }
+
+  var api = { normalize: normalize, hijri: hijri, latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
   root.SLive = api;
 
   // ربط الصفحة: <div class="lt" data-tool="...">
   var box = root.document && root.document.querySelector('.lt[data-tool]');
   if (!box) return;
   if (box.getAttribute('data-tool') === 'zatca') { wireZatca(box); return; }
-  var inp = box.querySelector('input'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
+  var inp = box.querySelector('input,textarea'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
   var kind = box.getAttribute('data-tool');
   var show = {
     tafqit: function (v) { var r = tafqit(v); return r === null ? [false, 'اكتب مبلغاً بالأرقام، مثل 1250.50'] : r === 'range' ? [false, 'المبلغ أكبر من المدى المدعوم (أقل من ألف مليار)'] : [true, r, r]; },
     iban: function (v) { var ok = iban(v); var s = latin(v).replace(/[\s-]/g, '').toUpperCase(); return ok ? [true, '✓ صيغة الآيبان السعودي صحيحة', s] : [false, '✗ غير صحيح' + (s.slice(0, 2) !== 'SA' ? ': لا يبدأ بـ SA' : s.length !== 24 ? ': الطول ' + s.length + ' والمطلوب 24' : ': خانة التحقق لا تطابق')]; },
     phone: function (v) { var r = phone(v); return r ? [true, r, r] : [false, '✗ ليس رقم جوال سعودياً (يبدأ بـ 5 وبعده 8 أرقام)']; },
+    normalize: function (v) { var r = normalize(v); return [true, r, r]; },
+    hijri: function (v) { var r = hijri(v); return r ? [true, r, r] : [false, 'اختر تاريخاً']; },
     saudiId: function (v) { var r = saudiId(v); return r.valid ? [true, '✓ الصيغة صحيحة (' + r.type + ')'] : [false, '✗ الصيغة غير صحيحة']; }
   }[kind];
   var value = '';
@@ -180,6 +201,7 @@
     value = r[2] || '';
     if (copy) copy.hidden = !value;
   }
+  if (kind === 'hijri' && !inp.value) inp.value = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   inp.addEventListener('input', run);
   if (copy) copy.addEventListener('click', function () {
     var done = function () { copy.textContent = 'تم النسخ ✓'; setTimeout(function () { copy.textContent = 'نسخ الناتج'; }, 1500); };

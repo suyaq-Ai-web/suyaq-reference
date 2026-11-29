@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(new URL('../data.js', import.meta.url), 'utf8'), ctx);
 const body = (id) => ctx.window.DATA.find((d) => d.id === id).body;
-const live = { TextEncoder, btoa };
+const live = { TextEncoder, btoa, Intl, Date };
 vm.runInNewContext(fs.readFileSync(new URL('./live-tools.js', import.meta.url), 'utf8'), live);
 const L = live.SLive;
 
@@ -61,5 +61,12 @@ for (let i = 0; i < 500; i++) {
   const run = (fn) => { try { return fn(); } catch { return 'error'; } };
   cmp('zatca', z, run(() => L.zatca(z)), run(() => zMod.zatcaQr({ seller: z[0], vatNumber: z[1], timestamp: z[2], total: z[3], vatTotal: z[4] })));
 }
+const nMod = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(body('arabic-normalize-javascript')));
+const bits = ['أ', 'إ', 'آ', 'ٱ', 'ى', 'ة', 'َ', 'ّ', 'ـ', 'ﻻ', 'ﷲ', ' ', '  ', '\n', 'a', '1', '١', 'ك', 'ٰ'];
+for (let i = 0; i < 2000; i++) {
+  const t = Array.from({ length: rnd(30) }, () => bits[rnd(bits.length)]).join('');
+  cmp('normalize', t, L.normalize(t), nMod.normalize(t));
+}
+if (!/1448|١٤٤٨/.test(L.hijri('2026-11-29'))) bad.push('hijri: ' + L.hijri('2026-11-29'));
 console.log(`رمز الفاتورة: 500 حالة · الأدوات المباشرة: ${amounts.length + ibans.length + phones.length + ids.length} حالة · اختلاف ${bad.length} · آيبان صحيح ${ref.i.filter(Boolean).length} · جوال صحيح ${ref.p.filter(Boolean).length}`);
 if (bad.length) { console.error(bad.slice(0, 10).join('\n')); process.exit(1); }
