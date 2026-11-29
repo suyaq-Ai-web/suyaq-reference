@@ -285,7 +285,7 @@ const TRIES=['مراجعة كود','رد على شكوى','لهجة سعودية
 
 /* التخزين الآمن */
 const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const st={type:'prompt',cat:'',q:'',sel:null,fmt:'text',vals:{},fav:(a=>Array.isArray(a)?a.filter(id=>DATA.some(d=>d.id===id)):[])(store.get('fav',[]))};
+const st={type:'prompt',cat:'',q:'',sel:null,fmt:'text',vals:{},fav:(a=>Array.isArray(a)?a.map(id=>(window.REMOVED&&REMOVED[id])||id).filter(id=>DATA.some(d=>d.id===id)):[])(store.get('fav',[]))};
 
 /* النسخ */
 const clip=t=>new Promise((res,rej)=>{const fb=()=>{try{const a=el('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();r?res():rej()}catch(e){rej(e)}};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(res,fb);else fb()});
@@ -382,7 +382,7 @@ function exportText(d){
     case 'messages':return JSON.stringify([{role:'user',content:T}],null,2);
     case 'openai':return ['from openai import OpenAI','','client = OpenAI()','res = client.chat.completions.create(','    model="gpt-6-luna",','    messages=[{"role": "user", "content": '+J+'}],',')','print(res.choices[0].message.content)'].join(NL);
     case 'claude':return ['import anthropic','','client = anthropic.Anthropic()','msg = client.messages.create(','    model="claude-sonnet-5-5",','    max_tokens=2048,','    messages=[{"role": "user", "content": '+J+'}],',')','print(msg.content[0].text)'].join(NL);
-    case 'gemini':return ['from google import genai','','client = genai.Client()','res = client.models.generate_content(','    model="gemini-3.8-flash",','    contents='+J+',',')','print(res.text)'].join(NL);
+    case 'gemini':return ['from google import genai','','client = genai.Client()','interaction = client.interactions.create(','    model="gemini-3.8-flash",','    input='+J+',',')','print(interaction.output_text)'].join(NL);
     case 'curl':{const b=JSON.stringify({model:'gpt-6-luna',messages:[{role:'user',content:T}]},null,2).replace(/'/g,"'\\''");return 'curl https://api.openai.com/v1/chat/completions \\'+NL+'  -H "Authorization: Bearer $OPENAI_API_KEY" \\'+NL+'  -H "Content-Type: application/json" \\'+NL+"  -d '"+b+"'"}
     default:return T;
   }
@@ -429,7 +429,7 @@ function buildDetail(){
   acts.append(sv,sh);
   if(d.type==='prompt'){
     const o=el('div','opn');o.append('افتح في');
-    const go=(n,u)=>{const a=el('a','btn',n);a.href=u;a.target='_blank';a.rel='noopener';a.addEventListener('click',()=>{a.href=u.replace('{q}',encodeURIComponent(fill(d,st.vals)))});a.href=u.replace('{q}',encodeURIComponent(fill(d,st.vals)));return a};
+    const go=(n,u)=>{const a=el('a','btn',n);a.href=u;a.target='_blank';a.rel='noopener';const set=()=>{const t=fill(d,st.vals),q=encodeURIComponent(t);if(q.length>6000){a.href=u.split('?')[0];return t}a.href=u.replace('{q}',q);return null};a.addEventListener('click',()=>{const t=set();if(t)clip(t).then(()=>toast('النص طويل: نسخناه، الصقه في المحادثة'))});set();return a};
     o.append(go('ChatGPT','https://chatgpt.com/?q={q}'),go('Claude','https://claude.ai/new?q={q}'));
     const gm=btn('Gemini','',null,()=>{clip(fill(d,st.vals)).then(()=>toast('نُسخ البرومبت، الصقه في Gemini'),()=>toast('تعذّر النسخ، انسخه يدوياً'));window.open('https://gemini.google.com/app','_blank','noopener')});
     o.append(gm);acts.append(o);
@@ -455,12 +455,12 @@ function buildDetail(){
     hs.append(clr);mh.append(hs);
   }
   /* ذو صلة */
-  const rel=el('section','rel');const R=DATA.filter(x=>x.cat===d.cat&&x.id!==d.id).slice(0,6);
-  if(R.length){rel.append(el('h2',null,'من نفس التصنيف'));const ul=el('ul');R.forEach(x=>{const li=el('li'),a=el('a',null,x.title);a.href='#'+x.id;a.addEventListener('click',e=>{e.preventDefault();open(x.id,true)});li.append(a);ul.append(li)});rel.append(ul)}
+  const rel=el('section','rel');const R=related(d,DATA);
+  if(R.length){rel.append(el('h2',null,'ذو صلة'));const ul=el('ul');R.forEach(x=>{const li=el('li'),a=el('a',null,x.title);a.href='#'+x.id;a.addEventListener('click',e=>{e.preventDefault();open(x.id,true)});li.append(a);ul.append(li)});rel.append(ul)}
   const pg=el('p','pg');const pa=el('a',null,'صفحة مستقلة لهذا العنصر');pa.href='/p/'+d.id+'/';pg.append(pa);rel.append(pg);
   /* شريط الجوال */
   const mbar=el('div','mbar');mbar.append(btn('نسخ','pri js-copy','copy',doCopy));
-  if(d.type==='prompt'){const a=el('a','btn','افتح في ChatGPT');a.target='_blank';a.rel='noopener';a.href='https://chatgpt.com/?q='+encodeURIComponent(fill(d,st.vals));a.addEventListener('click',()=>{a.href='https://chatgpt.com/?q='+encodeURIComponent(fill(d,st.vals))});mbar.append(a)}
+  if(d.type==='prompt'){const a=el('a','btn','افتح في ChatGPT');a.target='_blank';a.rel='noopener';const set=()=>{const t=fill(d,st.vals),q=encodeURIComponent(t);a.href=q.length>6000?'https://chatgpt.com/':'https://chatgpt.com/?q='+q;return q.length>6000?t:null};a.addEventListener('click',()=>{const t=set();if(t)clip(t).then(()=>toast('النص طويل: نسخناه، الصقه في المحادثة'))});set();mbar.append(a)}
   box.append(back,crumb,h,dd,acts,mh,rel,mbar);
   paint();
 }

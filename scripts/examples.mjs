@@ -1,21 +1,21 @@
 // أمثلة المدخلات والنتائج. real: ناتج تشغيل فعلي للكود، وغيرها توضيحي.
 export default {
-  "c1": {
+  "arabic-normalize-python": {
     "real": true,
     "parts": [
       [
         "الاستدعاء",
         "ltr",
-        "normalize(\"السَّلَامُ عَلَيْكُمْ،  أهلاً بكم في مكتبةِ الأحـــساء\")"
+        "normalize(\"ٱلْحَمْدُ لِلَّٰهِ، ﻻ إِلَى  المَدْرَسَةِ\")"
       ],
       [
         "الناتج",
         "rtl",
-        "السلام عليكم، اهلا بكم في مكتبه الاحساء"
+        "الحمد لله، لا الي المدرسه"
       ]
     ]
   },
-  "c4": {
+  "arabic-digits-to-western-javascript": {
     "real": true,
     "parts": [
       [
@@ -72,7 +72,7 @@ export default {
       ]
     ]
   },
-  "c3": {
+  "arabic-digits-to-western-python": {
     "real": true,
     "parts": [
       [
@@ -87,7 +87,7 @@ export default {
       ]
     ]
   },
-  "c5": {
+  "arabic-ratio": {
     "real": true,
     "parts": [
       [
@@ -102,7 +102,7 @@ export default {
       ]
     ]
   },
-  "c6": {
+  "chunk-arabic-by-size": {
     "real": true,
     "parts": [
       [
@@ -117,7 +117,7 @@ export default {
       ]
     ]
   },
-  "c7": {
+  "cosine-similarity": {
     "real": true,
     "parts": [
       [
@@ -132,7 +132,7 @@ export default {
       ]
     ]
   },
-  "c8": {
+  "remove-tashkeel": {
     "real": true,
     "parts": [
       [
@@ -147,7 +147,7 @@ export default {
       ]
     ]
   },
-  "c11": {
+  "arabic-light-stemmer": {
     "real": true,
     "parts": [
       [
@@ -162,7 +162,7 @@ export default {
       ]
     ]
   },
-  "c12": {
+  "arabic-stopwords": {
     "real": true,
     "parts": [
       [
@@ -177,7 +177,7 @@ export default {
       ]
     ]
   },
-  "c13": {
+  "char-ngrams": {
     "real": true,
     "parts": [
       [
@@ -192,7 +192,7 @@ export default {
       ]
     ]
   },
-  "c14": {
+  "top-words": {
     "real": true,
     "parts": [
       [
@@ -207,7 +207,7 @@ export default {
       ]
     ]
   },
-  "c15": {
+  "jaccard-similarity": {
     "real": true,
     "parts": [
       [
@@ -222,7 +222,7 @@ export default {
       ]
     ]
   },
-  "c16": {
+  "read-utf8-arabic-file": {
     "real": true,
     "parts": [
       [
@@ -237,7 +237,7 @@ export default {
       ]
     ]
   },
-  "c17": {
+  "clean-social-text": {
     "real": true,
     "parts": [
       [
@@ -252,7 +252,7 @@ export default {
       ]
     ]
   },
-  "c18": {
+  "squeeze-repeated-letters": {
     "real": true,
     "parts": [
       [
@@ -267,7 +267,7 @@ export default {
       ]
     ]
   },
-  "c19": {
+  "write-arabic-jsonl": {
     "real": true,
     "parts": [
       [
@@ -282,7 +282,7 @@ export default {
       ]
     ]
   },
-  "c26": {
+  "remove-emoji": {
     "real": true,
     "parts": [
       [
@@ -297,7 +297,7 @@ export default {
       ]
     ]
   },
-  "c27": {
+  "non-empty-lines": {
     "real": true,
     "parts": [
       [
@@ -312,7 +312,7 @@ export default {
       ]
     ]
   },
-  "c30": {
+  "dedupe-keep-order": {
     "real": true,
     "parts": [
       [
@@ -327,7 +327,7 @@ export default {
       ]
     ]
   },
-  "c31": {
+  "batch-list": {
     "real": true,
     "parts": [
       [
@@ -342,7 +342,7 @@ export default {
       ]
     ]
   },
-  "c33": {
+  "retry-with-backoff": {
     "real": true,
     "parts": [
       [
@@ -357,7 +357,7 @@ export default {
       ]
     ]
   },
-  "c34": {
+  "average-sentence-length": {
     "real": true,
     "parts": [
       [
@@ -372,7 +372,7 @@ export default {
       ]
     ]
   },
-  "c35": {
+  "saudi-phone-normalize": {
     "real": true,
     "parts": [
       [
@@ -387,7 +387,7 @@ export default {
       ]
     ]
   },
-  "c36": {
+  "truncate-words-python": {
     "real": true,
     "parts": [
       [
@@ -402,7 +402,7 @@ export default {
       ]
     ]
   },
-  "c37": {
+  "content-hash": {
     "real": true,
     "parts": [
       [
@@ -417,7 +417,7 @@ export default {
       ]
     ]
   },
-  "c38": {
+  "arabic-month-date": {
     "real": true,
     "parts": [
       [
@@ -432,22 +432,22 @@ export default {
       ]
     ]
   },
-  "c2": {
+  "arabic-normalize-javascript": {
     "real": true,
     "parts": [
       [
         "الاستدعاء",
         "ltr",
-        "normalize(\"إلى  المَدرسة الأولى\")"
+        "normalize(\"ٱلْحَمْدُ لِلَّٰهِ، ﻻ إِلَى  المَدْرَسَةِ\")"
       ],
       [
         "الناتج",
         "rtl",
-        "الي المدرسه الاولي"
+        "الحمد لله، لا الي المدرسه"
       ]
     ]
   },
-  "c9": {
+  "count-arabic-words": {
     "real": true,
     "parts": [
       [
@@ -462,7 +462,7 @@ export default {
       ]
     ]
   },
-  "c10": {
+  "split-arabic-sentences": {
     "real": true,
     "parts": [
       [
@@ -477,7 +477,7 @@ export default {
       ]
     ]
   },
-  "c20": {
+  "has-arabic": {
     "real": true,
     "parts": [
       [
@@ -492,7 +492,7 @@ export default {
       ]
     ]
   },
-  "c21": {
+  "format-numbers-arabic": {
     "real": true,
     "parts": [
       [
@@ -507,7 +507,7 @@ export default {
       ]
     ]
   },
-  "c22": {
+  "hijri-date": {
     "real": true,
     "parts": [
       [
@@ -522,22 +522,22 @@ export default {
       ]
     ]
   },
-  "c23": {
+  "sort-arabic": {
     "real": true,
     "parts": [
       [
         "الاستدعاء",
         "ltr",
-        "[\"ج\", \"أ\", \"ب\"].sort((a, b) => a.localeCompare(b, \"ar\"))"
+        "sortArabic([\"إيمان\", \"أحمد\", \"آمال\", \"بدر\", \"أَمَل\"]).join(\"، \")\nsameWord(\"أَحْمَد\", \"أحمد\")"
       ],
       [
         "الناتج",
         "rtl",
-        "أ، ب، ج"
+        "آمال، أحمد، أَمَل، إيمان، بدر\ntrue"
       ]
     ]
   },
-  "c24": {
+  "arabic-slugify": {
     "real": true,
     "parts": [
       [
@@ -552,7 +552,7 @@ export default {
       ]
     ]
   },
-  "c39": {
+  "debounce": {
     "real": true,
     "parts": [
       [
@@ -567,7 +567,7 @@ export default {
       ]
     ]
   },
-  "c40": {
+  "wrap-rtl": {
     "real": true,
     "parts": [
       [
@@ -582,22 +582,22 @@ export default {
       ]
     ]
   },
-  "c41": {
+  "arabic-plural": {
     "real": true,
     "parts": [
       [
         "الاستدعاء",
         "ltr",
-        "[0, 1, 2, 5, 11, 100].map((n) => n + \": \" + plural(n))"
+        "const books = { one: \"كتاب\", two: \"كتابان\", few: \"كتب\", many: \"كتاباً\" };\n[0, 1, 2, 3, 11, 100, 103].map((n) => arabicCount(n, books));"
       ],
       [
         "الناتج",
-        "ltr",
-        "0: لا كتب\n1: كتاب\n2: كتابان\n5: كتب\n11: كتاباً\n100: كتاب"
+        "rtl",
+        "لا كتب\nكتاب\nكتابان\n3 كتب\n11 كتاباً\n100 كتاب\n103 كتب"
       ]
     ]
   },
-  "c42": {
+  "arabic-relative-time": {
     "real": true,
     "parts": [
       [
@@ -612,7 +612,7 @@ export default {
       ]
     ]
   },
-  "c43": {
+  "arabic-list-format": {
     "real": true,
     "parts": [
       [
@@ -627,7 +627,7 @@ export default {
       ]
     ]
   },
-  "c44": {
+  "format-sar-currency": {
     "real": true,
     "parts": [
       [
@@ -642,7 +642,7 @@ export default {
       ]
     ]
   },
-  "c45": {
+  "western-digits-to-arabic": {
     "real": true,
     "parts": [
       [
@@ -657,7 +657,7 @@ export default {
       ]
     ]
   },
-  "c46": {
+  "truncate-words-javascript": {
     "real": true,
     "parts": [
       [
@@ -672,7 +672,7 @@ export default {
       ]
     ]
   },
-  "c47": {
+  "fetch-json-timeout": {
     "real": true,
     "parts": [
       [
@@ -687,7 +687,7 @@ export default {
       ]
     ]
   },
-  "c49": {
+  "rows-to-csv": {
     "real": true,
     "parts": [
       [
@@ -702,7 +702,7 @@ export default {
       ]
     ]
   },
-  "c50": {
+  "count-letters": {
     "real": true,
     "parts": [
       [
@@ -717,7 +717,7 @@ export default {
       ]
     ]
   },
-  "c51": {
+  "reading-time": {
     "real": true,
     "parts": [
       [
@@ -732,7 +732,7 @@ export default {
       ]
     ]
   },
-  "c52": {
+  "detect-text-direction": {
     "real": true,
     "parts": [
       [
@@ -747,7 +747,7 @@ export default {
       ]
     ]
   },
-  "c53": {
+  "safe-local-storage": {
     "real": true,
     "parts": [
       [
@@ -2134,34 +2134,6 @@ export default {
       ]
     ]
   },
-  "explain-kid": {
-    "parts": [
-      [
-        "مثال على المدخلات",
-        "rtl",
-        "المفهوم: الجاذبية"
-      ],
-      [
-        "مقتطف من ناتج متوقع",
-        "rtl",
-        "لما ترمي الكورة فوق، ترجع لك. ليش؟ لأن الأرض تسحبها لها، وتسحبك أنت بعد، عشان كذا ما تطير. هذا السحب اسمه الجاذبية.\nسؤال: لو وقع القلم من يدك، وين يروح وليش؟"
-      ]
-    ]
-  },
-  "concept": {
-    "parts": [
-      [
-        "مثال على المدخلات",
-        "rtl",
-        "المفهوم: التشفير"
-      ],
-      [
-        "مقتطف من ناتج متوقع",
-        "rtl",
-        "طفل: رسالة بشفرة سرية بينك وبين صاحبك.\nجامعي: تحويل البيانات بمفتاح فلا يقرؤها إلا من يملك المفتاح، مثل اتصال المتجر الآمن.\nمتخصص: خوارزميات متماثلة كـ AES للبيانات، وغير متماثلة لتبادل المفاتيح والتوقيع."
-      ]
-    ]
-  },
   "explain-level": {
     "parts": [
       [
@@ -2229,20 +2201,6 @@ export default {
         "مقتطف من ناتج متوقع",
         "rtl",
         "الأيام 1-2: المعادلات (شرح ثم 15 مسألة).\nاليوم 3: الدوال.\nاليوم 4: الهندسة.\nاليوم 5: مراجعة المعادلات.\nاليوم 6: اختبار تجريبي.\nاليوم 7: تصحيح الأخطاء ونوم مبكر.\nاستراحة 10 دقائق كل 50 دقيقة."
-      ]
-    ]
-  },
-  "dialect": {
-    "parts": [
-      [
-        "مثال على المدخلات",
-        "rtl",
-        "المستوى: رسمية\nوش رايكم نأجل الموعد لين الأسبوع الجاي؟"
-      ],
-      [
-        "مقتطف من ناتج متوقع",
-        "rtl",
-        "ما رأيكم في تأجيل الموعد إلى الأسبوع القادم؟\n(اللهجة الأقرب: خليجية)"
       ]
     ]
   },
@@ -2652,7 +2610,7 @@ export default {
       ]
     ]
   },
-  "c28": {
+  "tfidf-char-ngrams": {
     "real": true,
     "parts": [
       [
@@ -2667,7 +2625,7 @@ export default {
       ]
     ]
   },
-  "c29": {
+  "mini-arabic-search": {
     "real": true,
     "parts": [
       [
@@ -2682,7 +2640,7 @@ export default {
       ]
     ]
   },
-  "c32": {
+  "arabic-csv-excel": {
     "real": true,
     "parts": [
       [
@@ -2697,7 +2655,7 @@ export default {
       ]
     ]
   },
-  "c25": {
+  "copy-to-clipboard": {
     "note": "مثال على طريقة الاستدعاء. هذا الكود يعمل داخل المتصفح فقط، فلا نعرض له ناتجاً.",
     "parts": [
       [
@@ -2707,7 +2665,7 @@ export default {
       ]
     ]
   },
-  "c48": {
+  "download-text-file": {
     "note": "مثال على طريقة الاستدعاء. هذا الكود يعمل داخل المتصفح فقط، فلا نعرض له ناتجاً.",
     "parts": [
       [
