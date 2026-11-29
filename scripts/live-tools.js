@@ -1,0 +1,131 @@
+// منطق الأدوات المباشرة (تفقيط، آيبان، جوال، هوية). يعمل في المتصفح، وتختبره scripts/test-live-tools.mjs.
+// يطابق أكواد المكتبة: tafqit-sar و validate-saudi-iban و saudi-phone-normalize و validate-saudi-id.
+(function (root) {
+  var latin = function (s) {
+    return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); });
+  };
+
+  var ONES_M = ['', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة'];
+  var ONES_F = ['', 'واحدة', 'اثنتان', 'ثلاث', 'أربع', 'خمس', 'ست', 'سبع', 'ثماني', 'تسع', 'عشر'];
+  var TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'];
+  var HUNDREDS = ['', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة', 'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة'];
+  var SCALES = [[1e9, 'مليار', 'ملياران', 'مليارات', 'ملياراً'], [1e6, 'مليون', 'مليونان', 'ملايين', 'مليوناً'], [1e3, 'ألف', 'ألفان', 'آلاف', 'ألفاً']];
+
+  function under1000(n, fem) {
+    var ones = fem ? ONES_F : ONES_M, parts = [];
+    if (n >= 100) { parts.push(HUNDREDS[Math.floor(n / 100)]); n %= 100; }
+    if (n) {
+      if (n <= 10) parts.push(ones[n]);
+      else if (n === 11) parts.push(fem ? 'إحدى عشرة' : 'أحد عشر');
+      else if (n === 12) parts.push(fem ? 'اثنتا عشرة' : 'اثنا عشر');
+      else if (n < 20) parts.push(ones[n - 10] + (fem ? ' عشرة' : ' عشر'));
+      else {
+        var unit = n % 10, ten = TENS[Math.floor(n / 10)];
+        var word = unit === 1 ? (fem ? 'إحدى' : 'واحد') : ones[unit];
+        parts.push(unit ? word + ' و' + ten : ten);
+      }
+    }
+    return parts.join(' و');
+  }
+
+  function numberWords(n) {
+    if (n === 0) return 'صفر';
+    var parts = [];
+    SCALES.forEach(function (s) {
+      var count = Math.floor(n / s[0]);
+      n %= s[0];
+      if (!count) return;
+      if (count === 1) parts.push(s[1]);
+      else if (count === 2) parts.push(s[2]);
+      else {
+        var tail = count % 100;
+        parts.push(numberWords(count) + ' ' + (tail >= 3 && tail <= 10 ? s[3] : tail >= 11 ? s[4] : s[1]));
+      }
+    });
+    if (n) parts.push(under1000(n));
+    return parts.join(' و');
+  }
+
+  function withNoun(n, one, two, few, many, fem) {
+    if (n === 1) return one + ' ' + (fem ? 'واحدة' : 'واحد');
+    if (n === 2) return two;
+    var tail = n % 100, noun = tail >= 3 && tail <= 10 ? few : tail >= 11 ? many : one;
+    var words = n < 1000 ? under1000(n, fem) : numberWords(n);
+    ['مئتان', 'ألفان', 'مليونان', 'ملياران'].forEach(function (d) { if (words.slice(-d.length) === d) words = words.slice(0, -1); });
+    return words + ' ' + noun;
+  }
+
+  // يعيد null إذا لم يكن المدخل مبلغاً، و'range' إذا كان خارج المدى. التقريب على النص نفسه تفادياً لأخطاء الكسور العشرية.
+  function tafqit(input) {
+    var s = latin(input).replace(/[\s,٬]/g, '').replace(/٫/g, '.');
+    var m = s.match(/^(\d*)(?:\.(\d*))?$/);
+    if (!m || (!m[1] && !m[2])) return null;
+    var frac = (m[2] || '') + '000';
+    var total = Number(m[1] || 0) * 100 + Number(frac.slice(0, 2)) + (frac.charAt(2) >= '5' ? 1 : 0);
+    if (total >= 1e14) return 'range';
+    var riyals = Math.floor(total / 100), halalas = total % 100, parts = [];
+    if (riyals || !halalas) parts.push(riyals ? withNoun(riyals, 'ريال', 'ريالان', 'ريالات', 'ريالاً', false) : 'صفر ريال');
+    if (halalas) parts.push(withNoun(halalas, 'هللة', 'هللتان', 'هللات', 'هللة', true));
+    return 'فقط ' + parts.join(' و') + ' لا غير';
+  }
+
+  function iban(input) {
+    var s = latin(input).replace(/[\s-]/g, '').toUpperCase();
+    if (!/^SA[0-9]{4}[0-9A-Z]{18}$/.test(s)) return false;
+    var r = s.slice(4) + s.slice(0, 4), mod = 0;
+    for (var i = 0; i < r.length; i++) {
+      var v = String(parseInt(r.charAt(i), 36));
+      for (var j = 0; j < v.length; j++) mod = (mod * 10 + Number(v.charAt(j))) % 97;
+    }
+    return mod === 1;
+  }
+
+  function phone(input) {
+    var d = latin(input).replace(/[^0-9]/g, '').replace(/^0+/, '');
+    if (d.indexOf('966') === 0) d = d.slice(3).replace(/^0+/, '');
+    return /^5[0-9]{8}$/.test(d) ? '+966' + d : null;
+  }
+
+  function saudiId(input) {
+    var s = latin(input).trim();
+    if (!/^[12][0-9]{9}$/.test(s)) return { valid: false };
+    var sum = 0;
+    for (var i = 0; i < 10; i++) {
+      var n = Number(s[i]);
+      if (i % 2 === 0) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+    }
+    return sum % 10 === 0 ? { valid: true, type: s[0] === '1' ? 'مواطن' : 'مقيم' } : { valid: false };
+  }
+
+  var api = { latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId };
+  root.SLive = api;
+
+  // ربط الصفحة: <div class="lt" data-tool="...">
+  var box = root.document && root.document.querySelector('.lt[data-tool]');
+  if (!box) return;
+  var inp = box.querySelector('input'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
+  var kind = box.getAttribute('data-tool');
+  var show = {
+    tafqit: function (v) { var r = tafqit(v); return r === null ? [false, 'اكتب مبلغاً بالأرقام، مثل 1250.50'] : r === 'range' ? [false, 'المبلغ أكبر من المدى المدعوم (أقل من ألف مليار)'] : [true, r, r]; },
+    iban: function (v) { var ok = iban(v); var s = latin(v).replace(/[\s-]/g, '').toUpperCase(); return ok ? [true, '✓ صيغة الآيبان السعودي صحيحة', s] : [false, '✗ غير صحيح' + (s.slice(0, 2) !== 'SA' ? ': لا يبدأ بـ SA' : s.length !== 24 ? ': الطول ' + s.length + ' والمطلوب 24' : ': خانة التحقق لا تطابق')]; },
+    phone: function (v) { var r = phone(v); return r ? [true, r, r] : [false, '✗ ليس رقم جوال سعودياً (يبدأ بـ 5 وبعده 8 أرقام)']; },
+    saudiId: function (v) { var r = saudiId(v); return r.valid ? [true, '✓ الصيغة صحيحة (' + r.type + ')'] : [false, '✗ الصيغة غير صحيحة']; }
+  }[kind];
+  var value = '';
+  function run() {
+    var v = inp.value.trim();
+    var r = v ? show(v) : [null, ''];
+    out.textContent = r[1];
+    out.className = r[0] === true ? 'ok' : r[0] === false ? 'no' : '';
+    value = r[2] || '';
+    if (copy) copy.hidden = !value;
+  }
+  inp.addEventListener('input', run);
+  if (copy) copy.addEventListener('click', function () {
+    var done = function () { copy.textContent = 'تم النسخ ✓'; setTimeout(function () { copy.textContent = 'نسخ الناتج'; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, function () { copy.textContent = 'حدّد النص وانسخه'; });
+  });
+  run();
+})(typeof window !== 'undefined' ? window : globalThis);

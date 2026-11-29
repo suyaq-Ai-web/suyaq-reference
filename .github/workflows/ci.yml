@@ -22,3 +22,5 @@ jobs:
         run: npm run build
       - name: تشغيل أكواد المكتبة
         run: node scripts/verify-codes.mjs
+      - name: مطابقة الأدوات المباشرة
+        run: node scripts/test-live-tools.mjs
