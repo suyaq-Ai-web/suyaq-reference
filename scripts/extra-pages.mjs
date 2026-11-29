@@ -1,6 +1,7 @@
 // scripts/extra-pages.mjs — صفحات الأدوات والأسئلة الشائعة والأخطاء الشائعة (تُستدعى من build-site.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
+import PITFALLS from './pitfalls.mjs';
 
 // أوزان التقدير: انحدار خطي على 349 مقطعاً من مكتبة سِياق، مقيسة بالمُرمِّز الفعلي لكل ترميز.
 // الترتيب: [حروف عربية، مسافات، أرقام، حروف لاتينية، رموز وتشكيل، أسطر جديدة]
@@ -161,20 +162,10 @@ var p=parseFloat($('p').value),n=parseFloat($('n').value)||0;$('cost').textConte
   });
 
   // ---------- أخطاء شائعة ----------
-  const pit = [
-    ['الأرقام الهندية والغربية', 'نص فيه «١٢٣» لا يطابق «123» في المقارنة والبحث والتحقق.', ['arabic-digits-to-western-python', 'western-digits-to-arabic']],
-    ['التشكيل وأشكال الألف', 'كلمتان متطابقتان للقارئ تختلفان في الحاسوب بسبب التشكيل أو الهمزة.', ['arabic-normalize-python', 'remove-tashkeel']],
-    ['اتجاه النص RTL', 'خلط العربي بالإنجليزي والأرقام يعرض الجملة بترتيب مقلوب.', ['wrap-rtl', 'detect-text-direction']],
-    ['ترميز CSV في Excel', 'ملف عربي سليم يظهر رموزاً غريبة عند فتحه في Excel.', ['arabic-csv-excel', 'download-text-file']],
-    ['صيغة الجمع والعدد', 'قواعد العدد في العربية (مفرد، مثنى، جمع) لا تُعالج بجملة شرطية واحدة.', ['arabic-plural']],
-    ['التاريخ الهجري', 'تحويل التقويم وعرضه يحتاج API مخصصاً لا طرح أيام.', ['hijri-date']],
-    ['تنسيق الريال وأرقام الجوال', 'مبالغ وأرقام جوال تُكتب بصيغ مختلفة فتفشل في التحقق.', ['format-sar-currency', 'saudi-phone-normalize']],
-    ['تكلفة التوكنز', 'العربي يستهلك توكنز أكثر، فتتضخم الفاتورة إن لم تقدّرها.', []],
-  ];
   add('/pitfalls/', {
     title: `أخطاء شائعة يقع فيها المطور العربي | ${NAME}`,
     description: 'قائمة بأكثر الأخطاء تكراراً عند معالجة النص العربي والأرقام والتواريخ والاتجاه والتكلفة، مع أكواد جاهزة لكل خطأ.',
-    body: `${crumb('أخطاء شائعة')}<h1>أخطاء شائعة يقع فيها المطور العربي</h1><p class="lead">أخطاء صغيرة تتكرر في أغلب المشاريع العربية، ولكل منها كود جاهز في المكتبة.</p>${pit.map(([t, d, ids]) => `<h2>${esc(t)}</h2><p class="lead">${esc(d)}${ids.filter(has).length ? ' الحل: ' + ids.filter(has).map((i) => link(i)).join('، ') + '.' : ' جرّب <a href="/tools/token-calculator/">حاسبة التوكنز</a>.'}</p>`).join('')}`,
+    body: `${crumb('أخطاء شائعة')}<h1>أخطاء شائعة يقع فيها المطور العربي</h1><p class="lead">أخطاء صغيرة تتكرر في أغلب المشاريع العربية، ولكل منها كود جاهز في المكتبة.</p>${PITFALLS.map(([key, t, d, ids]) => `<h2 id="${key}">${esc(t)}</h2><p class="lead">${esc(d)}${ids.filter(has).length ? ' الحل: ' + ids.filter(has).map((i) => link(i)).join('، ') + '.' : ' جرّب <a href="/tools/token-calculator/">حاسبة التوكنز</a>.'}</p>`).join('')}`,
   });
 
   // ---------- تعلّم: قاموس مصطلحات (لا يُضاف مصطلح إلا بمصدر رسمي مقروء) ----------
@@ -222,6 +213,7 @@ var p=parseFloat($('p').value),n=parseFloat($('n').value)||0;$('cost').textConte
   add('/learn/', {
     title: `قاموس الذكاء الاصطناعي بالعربي المبسّط | ${NAME}`,
     description: 'شرح مبسّط بالعربي لمصطلحات الذكاء الاصطناعي، كل مصطلح له مصدر رسمي. نضيف مصطلحاً جديداً فقط بعد التأكد من مصدره.',
+    ld: [{ '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: 'قاموس الذكاء الاصطناعي بالعربي', url: SITE + '/learn/', inLanguage: 'ar', hasDefinedTerm: gl.map(([t, d]) => ({ '@type': 'DefinedTerm', name: t, description: d.replace(/<[^>]+>/g, '') })) }],
     body: `${crumb('تعلّم')}<h1>قاموس الذكاء الاصطناعي</h1><p class="lead">شرح مبسّط، وكل تعريف تحته مصدره. ما نضيف مصطلحاً إلا بعد ما نقرأ مصدره الرسمي، والقاموس يكبر مع الوقت.</p>${gl.map(([t, d, src]) => `<h2>${t}</h2><p class="lead">${d}</p><p>المصدر: ${src.map(([n, u]) => `<a href="${u}" rel="noopener" target="_blank">${esc(n)}</a>`).join(' · ')}</p>`).join('')}`,
   });
 

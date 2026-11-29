@@ -6,9 +6,8 @@
 <title>سِياق — مرجع المطوّر العربي للذكاء الاصطناعي</title>
 <meta name="description" content="برومبتات وأكواد عربية جاهزة، بصيغ جاهزة للـ API.">
 <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;font-display:swap;src:url(/fonts/plex-400.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Arabic';font-weight:500 600;font-display:swap;src:url(/fonts/plex-600.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;font-display:swap;src:url(/fonts/plex-700.woff2) format('woff2')}@font-face{font-family:'Reem Kufi';font-weight:400 700;font-display:swap;src:url(/fonts/reemkufi.woff2) format('woff2')}</style>
 <style>
 /* ========= الرموز: ليل نجدي (افتراضي) ونهار ========= */
 :root{
@@ -20,7 +19,7 @@
   --shadow:0 24px 60px -36px rgba(0,0,0,.8);
   --kufi:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;
   --sans:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
-  --mono:'IBM Plex Mono','IBM Plex Sans Arabic',ui-monospace,Consolas,monospace;
+  --mono:ui-monospace,'Cascadia Code',Consolas,'IBM Plex Sans Arabic',ui-monospace,Consolas,monospace;
   --hdr:58px;
   color-scheme:dark;
 }
@@ -186,6 +185,8 @@ mark{background:var(--sf-bg);color:inherit;border-radius:3px;padding:0 1px}
 .mbar{display:none}
 
 /* ========= التذييل والتنبيه ========= */
+.feat{padding:14px 24px;border-bottom:1px solid var(--ln)}.feat-in{max-width:1180px;margin:0 auto;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}.feat a{flex:1 0 180px;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--tx);background:var(--s1)}.feat a:hover{border-color:var(--em)}.feat b{display:block;font-size:14.5px}.feat small{color:var(--mu);font-size:12.5px}
+.about{max-width:820px;margin:0 auto;padding:40px 24px 60px;border-top:1px solid var(--ln)}.about h2{font-size:22px;margin-bottom:10px}.about h3{font-size:17px;margin:22px 0 6px}.about p{color:var(--mu);margin-bottom:10px}.about a{color:var(--em)}
 .foot{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:35;max-width:calc(100% - 20px);background:color-mix(in srgb,var(--s1) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--ln2);border-radius:999px;box-shadow:var(--shadow);padding:4px}
 .foot-in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .foot-in::-webkit-scrollbar{display:none}
@@ -214,6 +215,7 @@ body.lock .foot{display:none}
   .mb{max-height:none}
   body.lock{overflow:hidden}
 }
+@media (max-width:960px){.qc{width:44px;height:44px}.fmt{padding:8px 12px}}
 @media (max-width:520px){.foot{bottom:8px}.top{gap:8px;padding:0 12px}.gh{padding:7px 9px}.sbox{height:54px}.hero h1{font-size:33px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -243,6 +245,14 @@ body.lock .foot{display:none}
   </div>
 </section>
 
+<nav class="feat" aria-label="مختارات للمطور"><div class="feat-in">
+  <a href="/p/arabic-normalize-python/"><b>تطبيع النص العربي</b><small>Python و JavaScript</small></a>
+  <a href="/p/saudi-phone-normalize/"><b>رقم الجوال السعودي</b><small>توحيد وتحقق</small></a>
+  <a href="/p/hijri-date/"><b>التاريخ الهجري</b><small>أم القرى بدون مكتبات</small></a>
+  <a href="/tools/arabic-text/"><b>أدوات النص العربي</b><small>تشكيل وأرقام وعدّ</small></a>
+  <a href="/tools/token-calculator/"><b>حاسبة التوكنز</b><small>كم يكلفك العربي؟</small></a>
+</div></nav>
+
 <div class="bar">
   <div class="bar-in">
     <div class="seg" id="seg" role="group" aria-label="نوع المحتوى"></div>
@@ -257,9 +267,19 @@ body.lock .foot{display:none}
   </section>
   <article class="detail" id="detail" aria-live="off"></article>
 </div>
+
+<section class="about" aria-labelledby="about-h">
+  <h2 id="about-h">ما هو سِياق؟</h2>
+  <p>سِياق مرجع مجاني للمطوّر العربي الذي يبني بالذكاء الاصطناعي. فيه أكواد جاهزة لمشكلات لا تحلها المراجع الإنجليزية: تطبيع النص العربي للبحث، والأرقام المشرقية، والعدد مع المعدود، والتاريخ الهجري بتقويم أم القرى، وأرقام الجوال السعودي، وملفات CSV التي تفتح سليمة في Excel، وتقطيع المستندات العربية لأنظمة الاسترجاع (RAG). وكل كود له صفحة فيها مثال، وأغلب الأمثلة ناتج تشغيل فعلي.</p>
+  <p>وفيه برومبتات عربية مكتوبة من الأساس لا مترجمة، بمتغيرات تعبّئها وتنسخ النتيجة، للبرمجة والكتابة وخدمة العملاء واللهجات والبيانات والتعليم وغيرها، مع مثال لكل واحد يوضح ما تتوقعه منه.</p>
+  <h3>لماذا يستخدمه المطوّر العربي؟</h3>
+  <p>لأن النص العربي له تفاصيله: أشكال مختلفة للألف، وتشكيل، وأرقام بنظامين، واتجاه من اليمين لليسار، وتكلفة توكنز أعلى من الإنجليزية في كثير من النماذج. تجد هنا الحل جاهزاً بدل أن تكتشف المشكلة في الإنتاج. ومعه <a href="/learn/">قاموس مصطلحات</a> لكل تعريف فيه مصدر، و<a href="/datasets/">دليل بيانات ونماذج عربية</a>، و<a href="/pitfalls/">قائمة بالأخطاء الشائعة</a>.</p>
+  <h3>كيف تبدأ؟</h3>
+  <p>ابحث عن مهمتك في الأعلى، أو تصفح الأكواد والبرومبتات، ثم انسخ. وتقدر تسحب المحتوى برمجياً من <a href="/api/">الواجهة المجانية</a>. لا حسابات ولا تتبع للأفراد، والمشروع مفتوح المصدر برخصة MIT.</p>
+</section>
 </main>
 
-<footer class="foot" aria-label="روابط الموقع"><nav class="foot-in"><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="/about/" rel="author">إعداد: خليل عبدالرحمن الشمردل</a><a href="https://github.com/khly500/suyaq-reference/issues/new?template=prompt_suggestion.yml" target="_blank" rel="noopener">اقترح برومبت</a></nav></footer>
+<footer class="foot" aria-label="روابط الموقع"><nav class="foot-in"><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/about/" rel="author">إعداد: خليل عبدالرحمن الشمردل</a><a href="https://github.com/khly500/suyaq-reference/issues/new?template=prompt_suggestion.yml" target="_blank" rel="noopener">اقترح برومبت</a></nav></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
@@ -279,13 +299,13 @@ DATA.forEach(d=>{
   d._t=norm(d.title);d._d=norm(d.desc);d._c=norm(d.cat);d._b=norm(d.body);
   d.vars=[...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map(m=>m[1]))];
 });
-const TYPES={prompt:'برومبتات',code:'أكواد',fav:'المفضلة'};
-const GROUPS=[['برمجة','بيانات','معالجة النص','أرقام وتواريخ','ملفات وبيانات','أدوات مساعدة','ذكاء اصطناعي'],['كتابة','تسويق','لهجات','محتوى سريع'],['أعمال','خدمة عملاء','عقار','سياحة وتراث','تعليم','بحث']];
+const TYPES={code:'أكواد',prompt:'برومبتات',fav:'المفضلة'};
+const GROUPS=[['معالجة النص','أرقام وتواريخ','برمجة','بيانات','ملفات وبيانات','أدوات مساعدة','ذكاء اصطناعي'],['كتابة','تسويق','لهجات','محتوى سريع'],['أعمال','خدمة عملاء','عقار','سياحة وتراث','تعليم','بحث']];
 const TRIES=['مراجعة كود','رد على شكوى','لهجة سعودية','استخراج JSON','إعلان عقار','الأرقام العربية'];
 
 /* التخزين الآمن */
 const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const st={type:'prompt',cat:'',q:'',sel:null,fmt:'text',vals:{},fav:(a=>Array.isArray(a)?a.map(id=>(window.REMOVED&&REMOVED[id])||id).filter(id=>DATA.some(d=>d.id===id)):[])(store.get('fav',[]))};
+const st={type:'code',cat:'',q:'',sel:null,fmt:'text',vals:{},fav:(a=>Array.isArray(a)?a.map(id=>(window.REMOVED&&REMOVED[id])||id).filter(id=>DATA.some(d=>d.id===id)):[])(store.get('fav',[]))};
 
 /* النسخ */
 const clip=t=>new Promise((res,rej)=>{const fb=()=>{try{const a=el('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();r?res():rej()}catch(e){rej(e)}};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(res,fb);else fb()});
