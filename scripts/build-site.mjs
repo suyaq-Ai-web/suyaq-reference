@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import EXAMPLES from './examples.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -28,6 +29,7 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'), ctx);
 const DATA = ctx.window.DATA; const REMOVED = ctx.window.REMOVED || {}; const SUGGEST = REPO + '/issues/new?template=prompt_suggestion.yml';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const isoAr = (h) => h.replace(/&quot;((?:(?!&quot;)[^\n])*)&quot;/g, (m, t) => (/[\u0600-\u06FF]/.test(t) ? `&quot;<bdi>${t}</bdi>&quot;` : m)).replace(/'([^'\n]*)'/g, (m, t) => (/[\u0600-\u06FF]/.test(t) ? `'<bdi>${t}</bdi>'` : m));
 const clip = (s, n) => { s = s.replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
 
 // slug لكل تصنيف
@@ -143,6 +145,8 @@ write('guide/index.html', page({ title: `طريقة استخدام البروم�
 for (const d of DATA) {
 const related = DATA.filter((x) => x.cat === d.cat && x.id !== d.id).slice(0, 6);
 const isP = d.type === 'prompt';
+const ex = EXAMPLES[d.id];
+const exHtml = !ex ? '' : `<h2>مثال</h2>${ex.parts.map(([label, dir, text]) => `<h3 style="font-size:15px;margin:14px 0 6px">${label}</h3><pre dir="${dir}"${dir === 'rtl' ? ' class="ar"' : ''}><code>${dir === 'ltr' ? isoAr(esc(text)) : esc(text)}</code></pre>`).join('')}<p class="lead" style="font-size:13.5px">${ex.real ? 'هذا ناتج تشغيل فعلي للكود أعلاه.' : 'مثال توضيحي كُتب للشرح، والناتج الفعلي يختلف من نموذج لآخر.'}</p>`;
 const vars = isP ? [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))] : [];
 const title = d.title.length > 40 ? `${d.title} | ${NAME}` : !isP && d.title.endsWith(`(${d.lang})`) ? `${d.title} — كود جاهز | ${NAME}` : `${d.title} — ${isP ? 'برومبت عربي جاهز' : `كود ${d.lang} جاهز`} | ${NAME}`;
 const description = clip(`${d.title}: ${isP ? 'برومبت عربي جاهز للنسخ والتجربة. ' : `كود ${d.lang} جاهز للنسخ. `}${d.desc}`, 158);
@@ -159,8 +163,9 @@ const body = `<div class="crumb"><a href="/">${NAME}</a> / <a href="/c/${slugOf(
 <p style="font-size:13px;opacity:.8;margin:8px 0">إعداد: <a href="/about/" rel="author">${AUTHOR}</a></p>
 <p class="lead">${esc(d.desc)}</p>
 ${vars.length ? `<h2>املأ المتغيرات</h2><style>.vf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 18px}.vf label{display:block;font-size:13px;margin-bottom:4px;opacity:.8}.vf textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:9px;padding:8px 12px}#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);background:#17171c;border:1px solid #2a2a33;color:#4ade9e;padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}#toast.s{opacity:1;transform:translate(-50%,0)}</style><div class="vf" id="vf">${vars.map((v, i) => `<div><label for="v${i}">${esc(v)}</label><textarea id="v${i}" data-k="${esc(v)}" rows="${v === 'المدخل' ? 4 : 1}" placeholder="…"></textarea></div>`).join('')}</div>` : ''}
-<pre id="body" ${isP ? 'class="ar"' : 'dir="ltr"'}${vars.length ? ` data-src="${esc(d.body)}"` : ''}><code>${esc(d.body)}</code></pre><div id="toast" role="status"></div>
+<pre id="body" ${isP ? 'class="ar"' : 'dir="ltr"'}${vars.length ? ` data-src="${esc(d.body)}"` : ''}><code>${isP ? esc(d.body) : isoAr(esc(d.body))}</code></pre><div id="toast" role="status"></div>
 <button class="btn pri" id="cp" type="button">نسخ</button><a class="btn" href="/#${d.id}">جرّبه في المكتبة التفاعلية</a>${isP ? '<a class="btn" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">جرّب في ChatGPT</a><a class="btn" id="cl" href="https://claude.ai/new" target="_blank" rel="noopener">جرّب في Claude</a><a class="btn" id="gm" href="https://gemini.google.com/app" target="_blank" rel="noopener">جرّب في Gemini</a>' : ''}<button class="btn" id="sh" type="button">مشاركة</button>
+${exHtml}
 ${vars.length ? `<h2>المتغيرات</h2><p class="lead">يحتوي على: ${vars.map((v) => `<code>{{${esc(v)}}}</code>`).join('، ')} — استبدلها بمدخلاتك.</p>` : ''}
 ${isP ? `<p class="lead" style="margin-top:24px"><a href="/guide/">طريقة الاستخدام ونصائح وأمثلة API</a></p>` : ''}<h2>المزيد من ${esc(d.cat)}</h2><ul class="l">${related.map((r) => `<li><a href="${r.url}">${esc(r.title)}</a><small>${esc(r.kind)}</small></li>`).join('')}</ul>
 <script>(function(){var B=document.getElementById('body'),C=document.getElementById('cp'),T=document.getElementById('toast');function toast(m){if(!T)return;T.textContent=m;T.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){T.className=''},1500)}
