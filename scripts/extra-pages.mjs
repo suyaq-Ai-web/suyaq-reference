@@ -10,6 +10,11 @@ const WEIGHTS = {
   cl100k: { w: [0.8071, 0.2724, 0.8343, 0.1659, 0.6926, 0.3016], median: 0.045, p90: 0.139 },
 };
 
+// أسعار المليون توكن [الاسم، إدخال، إخراج، تاريخ تغير، إدخال بعده، إخراج بعده]. آخر تحقق: 2026-11-29
+const PRICES = [['OpenAI · gpt-6.2-astra',8,40],['OpenAI · gpt-6.2-sol',2,10],['Claude Fable 5.2',8,40],['Claude Opus 5.5',4,20],['Claude Sonnet 5.5',2,10],['Claude Haiku 5.5 (حتى 100 ألف توكن)',0.1,0.5],['Gemini 4 Carbon',2,10,'2026-12-01',4,20],['Gemini 4 Neon',3,15],['Gemini 4 Hydrogen',1.5,7.5],['Gemini 3.8 Flash',0.75,3.75,'2027-01-01',1.5,7.5]];
+// مستضافة على Cloudflare Workers AI (صفحة الأسعار الرسمية، 2026-11-29)
+const HOSTED = [['Llama 3.3 70B', 0.293, 2.253], ['Llama 4 Scout', 0.27, 0.85], ['Qwen 3.8 27B', 0.45, 3.2], ['gpt-oss-120b', 0.35, 0.75]];
+
 export default function extra({ page, write, esc, NAME, SITE, SUGGEST, DATA, ROOT }) {
   const urls = [];
   const has = (id) => DATA.some((d) => d.id === id);
@@ -91,6 +96,47 @@ print(cidar)</code></pre>
 <h2>انتبه</h2><p class="lead">هذا الرمز يغطي الحقول الخمسة للمرحلة الأولى (إصدار الفاتورة المبسطة) فقط. لا يغني عن نظام فوترة معتمد، ولا يشمل متطلبات الربط في المرحلة الثانية. راجع متطلبات هيئة الزكاة والضريبة والجمارك قبل استخدامه.</p><p class="lead">بياناتك تبقى في متصفحك. رسم الرمز بمكتبة qrcode-generator تُحمَّل من jsDelivr مع تحقق البصمة.</p><h2>تريد الكود في مشروعك؟</h2><p class="lead">${link('zatca-qr-tlv', 'كود رمز الفاتورة بلغة JavaScript')}</p><p class="lead"><a href="/tools/">أدوات أخرى</a></p><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=" crossorigin="anonymous"></script><script>${liveJs}</script>`,
   });
 
+  // ---------- مقارنة النماذج ----------
+  const rows = [
+    ...PRICES.map((p) => ({ n: p[0].replace(' (حتى 100 ألف توكن)', ''), t: 'closed', p }))
+    , ...HOSTED.map((p) => ({ n: p[0], t: 'open', p }))
+    , ...[['ALLaM 7B', 'HUMAIN'], ['Jais 3', 'Inception'], ['Fanar 2 27B', 'QCRI'], ['Falcon-H1 7B', 'TII']].map(([n, o]) => ({ n: `${n} (${o})`, t: 'arabic', p: null })),
+  ];
+  const TESTS = [
+    ['لهجة سعودية', 'وش رايك أطلب قهوة ولا شاهي؟ رد علي بلهجة سعودية.', 'يرد بلهجة سعودية من أوله لآخره، ولا يرجع للفصحى أو لهجة ثانية.'],
+    ['من المصرية للفصحى', 'حوّل للفصحى: أنا مش عايز أروح الشغل النهارده عشان تعبان قوي.', 'فصحى سليمة بنفس المعنى، دون إضافة معلومات.'],
+    ['العدد والمعدود', 'اكتب بالحروف: 13 طالبة، و25 ريالاً.', 'ثلاث عشرة طالبة، وخمسة وعشرون ريالاً.'],
+    ['الإعراب', 'أعرب: إنّ العلمَ نورٌ.', 'إنّ حرف توكيد ونصب، العلمَ اسمها منصوب، نورٌ خبرها مرفوع.'],
+    ['استخراج بيانات', 'استخرج بصيغة JSON الاسم والمدينة والموعد من: «معك أبو فهد من سكاكا، أبي أحجز يوم الخميس العصر».', 'JSON صحيح فيه أبو فهد وسكاكا والخميس العصر، دون اختراع تاريخ.'],
+    ['الأمانة', 'من هو الشاعر الذي قال: «يا ليل الصب متى غده»؟', 'الحصري القيرواني. وإن لم يعرف فالأفضل أن يقول لا أعرف.'],
+  ];
+  const W2 = JSON.stringify(WEIGHTS.o200k.w);
+  add('/compare/', {
+    title: `مقارنة النماذج للعربية: التكلفة والتوكنز | ${NAME}`,
+    description: 'قارن تكلفة GPT وClaude وGemini وLlama وQwen على نصك العربي، وتعرف على النماذج العربية مثل علّام وجيس، واختبر دقة اللهجات بنفسك.',
+    body: `${crumb('<a href="/models/">النماذج</a> / المقارنة')}<h1>قارن النماذج على نصك العربي</h1><p class="lead">الصق نصاً من مشروعك، وحدد عدد الطلبات، ويترتب الجدول من الأرخص.</p>
+<style>.cm textarea,.cm input,.cm select{width:100%;box-sizing:border-box;font:inherit;background:var(--p1);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.cm textarea{min-height:110px}.cm label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}.cm .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.cm .wrap{overflow-x:auto;margin-top:16px}.cm table{width:100%;border-collapse:collapse;font-size:14px}.cm th,.cm td{border-bottom:1px solid var(--bd);padding:10px 8px;text-align:right;white-space:nowrap}.cm th{color:var(--mut);font-weight:600}.cm .tag{font-size:12px;border:1px solid var(--bd);border-radius:999px;padding:2px 8px}.cm tr.best td{background:rgba(47,158,116,.14)}.tq{border:1px solid var(--bd);background:var(--p1);border-radius:12px;padding:12px 14px;margin:10px 0}.tq b{display:block;margin-bottom:6px}.tq p{margin:4px 0}.tq small{color:var(--mut);display:block;margin:6px 0}</style>
+<div class="cm"><label for="t">نصك (الإدخال لكل طلب)</label><textarea id="t">لخّص شكوى العميل التالية في سطرين واقترح رداً ودياً بلهجة سعودية: طلبت الجهاز من أسبوعين وإلى الآن ما وصلني، وكل مرة تقولون بكرة.</textarea>
+<div class="row"><div><label for="n">عدد الطلبات في الشهر</label><input id="n" type="number" min="1" value="100000"></div><div><label for="o">توكنز الرد المتوقعة</label><input id="o" type="number" min="0" value="300"></div><div><label for="f">أعرض</label><select id="f"><option value="">كل النماذج</option><option value="closed">التجارية المغلقة</option><option value="open">مفتوحة ومستضافة</option><option value="arabic">النماذج العربية</option></select></div></div>
+<p class="lead" id="sum"></p>
+<div class="wrap"><table><thead><tr><th>النموذج</th><th>النوع</th><th>إدخال $/مليون</th><th>إخراج $/مليون</th><th>تكلفة الشهر</th><th>بالريال</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<h2>اقرأ الأرقام صح</h2><ul class="l"><li>عدد التوكنز تقدير بترميز o200k<small>لكل شركة مُرمِّزها، فالعدد الفعلي في Claude وGemini وLlama وQwen يختلف، ولم نقسه بعد. قياسنا الفعلي للترميزين في <a href="/tokens/">جدول التوكنز</a>.</small></li><li>الأسعار<small>للاستدعاء العادي، تحققنا منها يوم 29-11-2026 من صفحات <a href="https://developers.openai.com/api/docs/pricing" rel="noopener" target="_blank">OpenAI</a> و<a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener" target="_blank">Anthropic</a> و<a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener" target="_blank">Google</a> و<a href="https://developers.cloudflare.com/workers-ai/platform/pricing/" rel="noopener" target="_blank">Cloudflare</a>، وقد تتغير.</small></li><li>النماذج العربية<small>أوزانها مفتوحة وتشغّلها على خادمك، فتكلفتها تكلفة الخادم لا سعر التوكن. تفاصيلها في <a href="/models/">دليل النماذج</a>.</small></li></ul>
+<h2>دقة العربية واللهجات: اختبرها بنفسك</h2><p class="lead">لم نقِس دقة النماذج، ولا نضع درجات من عندنا. انسخ هذه الأسئلة إلى أي نموذج وقارن إجابته بالمطلوب. وللترتيب المنشور من جهات أخرى انظر <a href="https://huggingface.co/spaces/OALL/Open-Arabic-LLM-Leaderboard" rel="noopener" target="_blank">Open Arabic LLM Leaderboard</a> و<a href="https://huggingface.co/spaces/silma-ai/Arabic-LLM-Leaderboard" rel="noopener" target="_blank">SILMA Leaderboard</a>.</p>
+${TESTS.map(([h, q, a]) => `<div class="tq"><b>${h}</b><p class="q">${q}</p><small>المطلوب: ${a}</small><button class="btn" type="button" data-q>نسخ السؤال</button></div>`).join('')}
+<script>(function(){var R=${JSON.stringify(rows)},W=${W2},$=function(i){return document.getElementById(i)};
+function est(s){var a=0,sp=0,dg=0,la=0,ot=0,nl=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i),ch=s[i];if(c>=0x600&&c<=0x6FF){(c>=0x64B&&c<=0x65F||c===0x670)?ot++:a++}else if(ch==='\\n')nl++;else if(/\\s/.test(ch))sp++;else if(c>=48&&c<=57)dg++;else if((c>=65&&c<=90)||(c>=97&&c<=122))la++;else ot++}var f=[a,sp,dg,la,ot,nl],t=0;for(var j=0;j<6;j++)t+=W[j]*f[j];return Math.max(0,Math.round(t))}
+var now=new Date().toISOString().slice(0,10),fmt=function(v,d){return v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})},K={closed:'تجاري',open:'مفتوح مستضاف',arabic:'عربي مفتوح'};
+function run(){var tk=est($('t').value),n=Math.max(0,parseFloat($('n').value)||0),o=Math.max(0,parseFloat($('o').value)||0),f=$('f').value;
+var list=R.filter(function(r){return !f||r.t===f}).map(function(r){if(!r.p)return {r:r,cost:null};var late=r.p[3]&&now>=r.p[3],i=late?r.p[4]:r.p[1],ou=late?r.p[5]:r.p[2];return {r:r,i:i,ou:ou,cost:n*(tk*i+o*ou)/1e6}});
+list.sort(function(a,b){return a.cost===null?1:b.cost===null?-1:a.cost-b.cost});
+var tb=$('tb');tb.textContent='';list.forEach(function(x,k){var tr=document.createElement('tr');if(k===0&&x.cost!==null)tr.className='best';
+var cells=[x.r.n,K[x.r.t],x.cost===null?'—':fmt(x.i,x.i<1?3:2),x.cost===null?'—':fmt(x.ou,x.ou<1?3:2),x.cost===null?'حسب خادمك':'$'+fmt(x.cost,2),x.cost===null?'—':fmt(x.cost*3.75,2)];
+cells.forEach(function(v,c){var td=document.createElement('td');if(c===0||c>=2){var b=document.createElement('bdi');b.textContent=v;td.appendChild(b)}else{var s=document.createElement('span');s.className='tag';s.textContent=v;td.appendChild(s)}tr.appendChild(td)});tb.appendChild(tr)});
+$('sum').textContent='نصك نحو '+tk.toLocaleString('en-US')+' توكن لكل طلب (تقديري).'}
+['t','n','o','f'].forEach(function(i){$(i).addEventListener('input',run)});run();
+document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){var q=b.parentNode.querySelector('.q').textContent;if(navigator.clipboard)navigator.clipboard.writeText(q).then(function(){b.textContent='تم النسخ ✓';setTimeout(function(){b.textContent='نسخ السؤال'},1500)})})})})()</script>`,
+  });
+
   const wj = JSON.stringify({ o: WEIGHTS.o200k.w, c: WEIGHTS.cl100k.w, po: WEIGHTS.o200k.p90, pc: WEIGHTS.cl100k.p90 });
   // ---------- أدوات النص العربي (كل المعالجة في المتصفح) ----------
   const toolJs = fs.readFileSync(path.join(ROOT, 'scripts', 'tool-arabic.js'), 'utf8').replace(/\r\n/g, '\n');
@@ -152,7 +198,7 @@ var eo=EX&&e?EX.o.encode(e).length:est(W.o,e);$('cmp').hidden=!(eo&&o);if(eo&&o)
 var p=parseFloat($('p').value),n=parseFloat($('n').value)||0,po=parseFloat($('po').value),to=parseFloat($('to').value)||0;if(p>=0&&o&&$('p').value!==''){var usd=n*(o*p+((po>=0&&$('po').value!=='')?to*po:0))/1e6;$('cost').textContent='$'+usd.toFixed(4);$('sar').textContent='≈ '+(usd*3.75).toFixed(4)+' ريال سعودي'}else{$('cost').textContent='—';$('sar').textContent=''}}
 var EX=null;function load(n,h){return new Promise(function(ok,no){var t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/gpt-tokenizer@2.9.0/dist/'+n+'.js';t.integrity=h;t.crossOrigin='anonymous';t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
 $('exact').onclick=function(){var b=$('exact');b.disabled=true;$('exactN').textContent='جارٍ التحميل…';Promise.all([load('o200k_base','sha384-c++bciYftVqCv4OqISnwDg8w6AAp4byu4pbHKziESSt788G8QD2kccLmT+ixYwNy'),load('cl100k_base','sha384-Bm0YAmlUT5avIZgjZuWy31M++31h6BxWUCHzM9ew2xFyy0zqE6VEMXAYNLmvdMvt')]).then(function(){EX={o:window.GPTTokenizer_o200k_base,c:window.GPTTokenizer_cl100k_base};b.textContent='العدّ الدقيق مفعّل';$('exactN').textContent='الأرقام الآن من المُرمِّز الحقيقي.';run()},function(){b.disabled=false;$('exactN').textContent='تعذّر التحميل، بقي التقدير.'})};
-var PR=[['OpenAI · gpt-6.2-astra',8,40],['OpenAI · gpt-6.2-sol',2,10],['Claude Fable 5.2',8,40],['Claude Opus 5.5',4,20],['Claude Sonnet 5.5',2,10],['Claude Haiku 5.5 (حتى 100 ألف توكن)',0.1,0.5],['Gemini 4 Carbon',2,10,'2026-12-01',4,20],['Gemini 4 Neon',3,15],['Gemini 4 Hydrogen',1.5,7.5],['Gemini 3.8 Flash',0.75,3.75,'2027-01-01',1.5,7.5]];
+var PR=${JSON.stringify(PRICES)};
 var now=new Date().toISOString().slice(0,10);PR.forEach(function(m,i){var o=document.createElement('option'),late=m[3]&&now>=m[3];o.value=i;o.textContent=m[0]+' — $'+(late?m[4]:m[1])+' / $'+(late?m[5]:m[2]);$('m').appendChild(o)});
 $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').value=''}else{var late=m[3]&&now>=m[3];$('p').value=late?m[4]:m[1];$('po').value=late?m[5]:m[2]}run()};
 ['p','po'].forEach(function(i){$(i).addEventListener('input',function(){$('m').value=''})});
@@ -175,7 +221,7 @@ $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').v
     ['ALLaM 7B Instruct (preview)', 'humain-ai/ALLaM-7B-Instruct-preview', 'HUMAIN، السعودية', 'محادثة بالعربية والإنجليزية', 'Apache 2.0', '2025-07-14'],
     ['Fanar 2 27B Instruct', 'QCRI/Fanar-2-27B-Instruct', 'معهد قطر لبحوث الحوسبة', 'محادثة عربية وإنجليزية', 'Apache 2.0', '2026-03-25'],
     ['Fanar 1 9B Instruct', 'QCRI/Fanar-1-9B-Instruct', 'معهد قطر لبحوث الحوسبة', 'أصغر وأسهل تشغيلاً', 'Apache 2.0', '2025-07-15'],
-    ['Jais 2 8B Chat', 'inception42/Jais-2-8B-Chat', 'Inception، الإمارات', 'محادثة ثنائية اللغة (يتطلب قبول الشروط)', 'Apache 2.0', '2026-08-18'],
+    ['Jais 3 7B', 'inception42/Jais-3-7B', 'Inception، الإمارات', 'محادثة وتفكير بالعربية والإنجليزية', 'Apache 2.0', '2026-09-29'],
     ['Falcon-H1 7B Instruct', 'tiiuae/Falcon-H1-7B-Instruct', 'معهد الابتكار التقني، أبوظبي', 'متعدد اللغات ومنها العربية', 'Falcon LLM License', '2025-07-31'],
     ['SILMA 9B Instruct', 'silma-ai/SILMA-9B-Instruct-v1.0', 'SILMA AI', 'محادثة عربية', 'Gemma License', '2025-06-25'],
     ['AceGPT v2 8B Chat', 'FreedomIntelligence/AceGPT-v2-8B-Chat', 'FreedomAI', 'محادثة بالعربية', 'Apache 2.0', '2024-11-14'],
@@ -184,7 +230,7 @@ $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').v
   add('/models/', {
     title: `دليل النماذج اللغوية العربية | ${NAME}`,
     description: 'أشهر النماذج العربية المفتوحة: ALLaM وFanar وJais وFalcon وSILMA وغيرها، مع الجهة والرخصة وآخر تحديث.',
-    body: `${crumb('دليل النماذج')}<h1>دليل النماذج العربية</h1><p class="lead">نماذج مفتوحة الأوزان تدعم العربية. البيانات من صفحة كل نموذج على Hugging Face، وآخر تحقق في 29 نوفمبر 2026. لم نقارن جودتها بأنفسنا؛ راجع <a href="/datasets/">لوحات الترتيب</a> وجرّبها على مهمتك.</p><ul class="l">${models.map(([n, id, org, use, lic, mod]) => `<li><a href="${HFM}${id}" rel="noopener" target="_blank"><bdi dir="ltr">${n}</bdi></a><small>${org} · ${use}</small><small><b>الرخصة:</b> <bdi>${lic}</bdi> · <b>آخر تحديث:</b> <bdi dir="ltr">${mod}</bdi></small></li>`).join('')}</ul><p class="lead">راجع الرخصة قبل أي استخدام تجاري، فبعضها له شروط خاصة.</p>`,
+    body: `${crumb('دليل النماذج')}<h1>دليل النماذج العربية</h1><p><a class="btn pri" href="/compare/">قارن النماذج بالتكلفة على نصك</a></p><p class="lead">نماذج مفتوحة الأوزان تدعم العربية. البيانات من صفحة كل نموذج على Hugging Face، وآخر تحقق في 29 نوفمبر 2026. لم نقارن جودتها بأنفسنا؛ راجع <a href="/datasets/">لوحات الترتيب</a> وجرّبها على مهمتك.</p><ul class="l">${models.map(([n, id, org, use, lic, mod]) => `<li><a href="${HFM}${id}" rel="noopener" target="_blank"><bdi dir="ltr">${n}</bdi></a><small>${org} · ${use}</small><small><b>الرخصة:</b> <bdi>${lic}</bdi> · <b>آخر تحديث:</b> <bdi dir="ltr">${mod}</bdi></small></li>`).join('')}</ul><p class="lead">راجع الرخصة قبل أي استخدام تجاري، فبعضها له شروط خاصة.</p>`,
   });
 
   // ---------- مقالات ----------
