@@ -115,6 +115,7 @@ print(cidar)</code></pre>
 <h2>قياس دقيق لجملة واحدة</h2>
 <p class="lead">الجملة «الذكاء الاصطناعي يغير العالم» (٢٨ حرفاً بالمسافات) تعطي بالمُرمِّز الفعلي ١٠ توكنز في o200k و١٩ في cl100k، وترجمتها «AI is changing the world» تعطي ٥ في الترميزين. أي أن الترميز الأحدث يوفر قرابة النصف على العربي في هذا المثال، وأن الفرق مع الإنجليزي يبقى حاضراً.</p>
 <p class="lead">قياس جاهز لنصوص متنوعة: <a href="/tokens/">كم يستهلك العربي من التوكنز؟</a></p>
+<p class="lead">أسعار المليون توكن تتغير، فخذها من الصفحات الرسمية: <a href="https://openai.com/api/pricing/" rel="noopener" target="_blank">OpenAI</a> · <a href="https://www.anthropic.com/pricing" rel="noopener" target="_blank">Anthropic</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" rel="noopener" target="_blank">Google</a>. والتحويل للريال بسعر الربط 3.75.</p>
 <h2>ماذا عن Claude وGemini؟</h2>
 <p class="lead">لكل شركة مُرمِّزها الخاص، ولا نملك طريقة دقيقة لحسابه داخل المتصفح، فلا نعرض لهما أرقاماً مخمّنة. استخدم عدّاد التوكنز الرسمي في واجهة كل شركة قبل أن تقدّر ميزانيتك.</p>
 <script>(function(){var W=${wj};var $=function(i){return document.getElementById(i)};

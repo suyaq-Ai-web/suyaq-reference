@@ -10,6 +10,8 @@
     "validate": "node scripts/validate-prompts.mjs",
     "build": "node scripts/build-site.mjs && node scripts/audit-site.mjs",
     "audit": "node scripts/audit-site.mjs",
+    "verify": "node scripts/verify-codes.mjs",
+    "mcp": "node mcp/server.mjs",
     "preview": "npx serve dist"
   },
   "engines": { "node": ">=18" }

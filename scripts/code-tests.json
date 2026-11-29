@@ -1,0 +1,170 @@
+{
+ "arabic-digits-to-western-python": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(to_western(\"الطلب رقم ٤٥ بتاريخ ٢٠٢٦/٠٣/٠٥\"))"
+ },
+ "arabic-ratio": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nprint(round(arabic_ratio(\"تعلم Python اليوم\"), 3))"
+ },
+ "chunk-arabic-by-size": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(chunk(\"الأولى هنا. الثانية بعدها مباشرة؟ الثالثة! والرابعة أخيراً.\", size=30))"
+ },
+ "cosine-similarity": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nprint(round(cosine([1,2,3],[2,4,6]), 4)); print(cosine([1,0],[0,1]))"
+ },
+ "remove-tashkeel": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(strip_tashkeel(\"مُحَمَّدٌ ذَهَبَ إِلَى المَدْرَسَةِ\"))"
+ },
+ "arabic-light-stemmer": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show([light_stem(w) for w in [\"والمدرسة\", \"بالقلم\", \"للطالب\", \"الكتاب\"]])"
+ },
+ "arabic-stopwords": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(remove_stopwords(\"ذهبت إلى السوق في الصباح مع أخي\"))"
+ },
+ "char-ngrams": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(char_ngrams(\"كتاب\"))"
+ },
+ "top-words": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(top_words(\"قهوة شاي قهوة تمر قهوة شاي\", k=2))"
+ },
+ "jaccard-similarity": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nprint(jaccard(\"أحب القهوة العربية\", \"أحب الشاي العربي\"))"
+ },
+ "read-utf8-arabic-file": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nopen(\"note.txt\",\"w\",encoding=\"utf-8-sig\").write(\"مرحباً بالعالم\"); print(read_text(\"note.txt\"))"
+ },
+ "clean-social-text": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(clean_social(\"شوفوا العرض @store https://t.co/abc #تخفيضات اليوم\"))"
+ },
+ "squeeze-repeated-letters": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(squeeze_repeats(\"حلوووووو مررررة\", keep=2))"
+ },
+ "write-arabic-jsonl": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nwrite_jsonl([{\"name\":\"سارة\",\"city\":\"الرياض\"},{\"name\":\"علي\",\"city\":\"جدة\"}],\"out.jsonl\"); print(open(\"out.jsonl\",encoding=\"utf-8\").read().strip())"
+ },
+ "remove-emoji": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(remove_emoji(\"يوم جميل 🌞🎉 للجميع\"))"
+ },
+ "non-empty-lines": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(non_empty_lines(\"  السطر الأول  \\n\\n   \\nالسطر الثاني\\n\"))"
+ },
+ "dedupe-keep-order": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(dedupe([\"قهوة\", \"شاي\", \"قهوة\", \"تمر\", \"شاي\"]))"
+ },
+ "batch-list": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nprint(list(batches([1,2,3,4,5,6,7],3)))"
+ },
+ "retry-with-backoff": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nn=[0]\ndef flaky():\n    n[0]+=1\n    print(\"محاولة\", n[0])\n    if n[0]<3: raise ConnectionError(\"x\")\n    return \"تم\"\nprint(retry(flaky, tries=3, delay=0.01))"
+ },
+ "average-sentence-length": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(avg_sentence_words(\"ذهبت إلى السوق. اشتريت خبزاً طازجاً وحليباً.\"))"
+ },
+ "saudi-phone-normalize": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show([normalize_sa_phone(p) for p in [\"٠٥٥١٢٣٤٥٦٧\", \"00966 55 123 4567\", \"+966(0)551234567\", \"12345\"]])"
+ },
+ "truncate-words-python": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(truncate(\"المملكة العربية السعودية من أكبر دول الشرق الأوسط مساحة\", limit=30))"
+ },
+ "content-hash": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\n_show(content_hash(\"سياق\"))"
+ },
+ "arabic-month-date": {
+  "run": "\ndef _show(v):\n    if isinstance(v, list): print(\"\\n\".join(str(x) for x in v))\n    else: print(v)\nfrom datetime import date\nprint(ar_date(date(2026,3,5)))"
+ },
+ "arabic-normalize-javascript": {
+  "run": "console.log(normalize(\"ٱلْحَمْدُ لِلَّٰهِ، ﻻ إِلَى  المَدْرَسَةِ\"))"
+ },
+ "count-arabic-words": {
+  "run": "console.log(countWords(\"القهوة العربية with cardamom لذيذة\"))"
+ },
+ "split-arabic-sentences": {
+  "run": "console.log(sentences(\"وصل الطلب؟ نعم وصل. شكراً!\").join(\"\\n\"))"
+ },
+ "has-arabic": {
+  "run": "console.log(hasArabic(\"Hello مرحبا\")); console.log(hasArabic(\"Hello\"))"
+ },
+ "format-numbers-arabic": {
+  "run": "console.log(new Intl.NumberFormat(\"ar-SA\").format(1234567.89))"
+ },
+ "hijri-date": {
+  "run": "console.log(new Intl.DateTimeFormat(\"ar-SA-u-ca-islamic-umalqura\",{dateStyle:\"full\"}).format(new Date(2026,2,5)))"
+ },
+ "sort-arabic": {
+  "run": "console.log(sortArabic([\"إيمان\", \"أحمد\", \"آمال\", \"بدر\", \"أَمَل\"]).join(\"، \"));\nconsole.log(sameWord(\"أَحْمَد\", \"أحمد\"));"
+ },
+ "arabic-slugify": {
+  "run": "console.log(slugify(\"  أفضل 10 أماكن في الرياض! \"))"
+ },
+ "debounce": {
+  "run": "const save=debounce((v)=>console.log(\"حفظ: \"+v),100); save(\"م\"); save(\"مر\"); save(\"مرحبا\");"
+ },
+ "wrap-rtl": {
+  "run": "console.log('\"\\\\u202BNode.js 20\\\\u202C\"'); console.log(rtl(\"Node.js 20\").length)"
+ },
+ "arabic-plural": {
+  "run": "const books={one:\"كتاب\",two:\"كتابان\",few:\"كتب\",many:\"كتاباً\"};\nfor (const n of [0,1,2,3,11,100,103]) console.log(arabicCount(n, books));"
+ },
+ "arabic-relative-time": {
+  "run": "const f=new Intl.RelativeTimeFormat(\"ar\",{numeric:\"auto\"}); console.log(f.format(-1,\"day\")); console.log(f.format(-3,\"hour\"))"
+ },
+ "arabic-list-format": {
+  "run": "console.log(new Intl.ListFormat(\"ar\",{style:\"long\",type:\"conjunction\"}).format([\"أحمد\",\"سارة\",\"علي\"]))"
+ },
+ "western-digits-to-arabic": {
+  "run": "console.log(toArabicDigits(\"طلب 2026 بمبلغ 125\"))"
+ },
+ "truncate-words-javascript": {
+  "run": "console.log(truncate(\"المملكة العربية السعودية من أكبر دول الشرق الأوسط مساحة\",30))"
+ },
+ "rows-to-csv": {
+  "run": "console.log(toCsv([[\"الاسم\",\"المدينة\"],[\"سارة\",\"الرياض\"],['علي \"أبو حسن\"',\"جدة\"]]))"
+ },
+ "count-letters": {
+  "run": "console.log(letterCount(\"مُحَمَّدٌ رَسُولٌ\"))"
+ },
+ "reading-time": {
+  "run": "console.log(readingMinutes(\"كلمة \".repeat(540)))"
+ },
+ "detect-text-direction": {
+  "run": "console.log(dirOf(\"مرحبا\")); console.log(dirOf(\"Hello\"))"
+ },
+ "safe-local-storage": {
+  "run": "store.set(\"user\",{name:\"سارة\"}); console.log(store.get(\"user\").name); console.log(store.get(\"missing\",\"لا يوجد\"))",
+  "args": [
+   "--localstorage-file=./ls.db"
+  ]
+ },
+ "arabic-normalize-python": {
+  "run": "print(normalize(\"ٱلْحَمْدُ لِلَّٰهِ، ﻻ إِلَى  المَدْرَسَةِ\"))"
+ },
+ "format-sar-currency": {
+  "run": ""
+ },
+ "tafqit-sar": {
+  "run": "for a in [1, 2, 3, 11, 25, 100, 200, 215, 2000, 2500, 12345.67, 3000000, 0.5]:\n    print(a, \"←\", tafqit(a))"
+ },
+ "zatca-qr-tlv": {
+  "run": "const qr = zatcaQr({ seller: \"متجر النخبة\", vatNumber: \"300000000000003\", timestamp: \"2026-03-05T14:30:00Z\", total: \"115.00\", vatTotal: \"15.00\" });\nconsole.log(qr);\nconst raw = Uint8Array.from(atob(qr), (c) => c.charCodeAt(0));\nfor (let i = 0; i < raw.length; i += 2 + raw[i + 1]) console.log(raw[i] + \":\", new TextDecoder().decode(raw.slice(i + 2, i + 2 + raw[i + 1])));"
+ },
+ "validate-saudi-iban": {
+  "run": "for x in [\"SA03 8000 0000 6080 1016 7519\", \"SA0380000000608010167518\", \"AE070331234567890123456\"]:\n    print(x, is_valid_saudi_iban(x))"
+ },
+ "validate-saudi-id": {
+  "run": "for (const x of [\"1000000008\", \"٢٠٠٠٠٠٠٠٠٦\", \"1000000000\", \"3000000000\"]) console.log(x, JSON.stringify(checkSaudiId(x)));"
+ },
+ "arabizi-to-arabic": {
+  "run": "print(arabizi(\"ana 3rbi 7abeeb shukran 2026 kteer\"))"
+ },
+ "match-arabic-names-english": {
+  "run": "for a, b in [(\"Mohammed\", \"Muhammad\"), (\"Mohamed Al-Qahtani\", \"Muhammad Alkahtani\"), (\"Ahmed\", \"Ahmad\"), (\"Abdullah\", \"Abdallah\"), (\"Khaled\", \"Khalid\"), (\"Saad\", \"Saeed\"), (\"Said\", \"Saeed\")]:\n    print(a, \"|\", b, \"→\", same_name(a, b), name_key(a), \"/\", name_key(b))"
+ },
+ "arabic-rag-chunking": {
+  "run": "doc = \"# الإرجاع\\n\\nمدة الإرجاع سبعة أيام. يشترط وجود الفاتورة. لا يشمل العروض.\\n\\n# الشحن\\n\\nالشحن خلال ثلاثة أيام. مجاني فوق مئتي ريال.\"\nfor c in rag_chunks(doc, size=45, overlap=1):\n    print(c[\"title\"], \"|\", c[\"text\"])"
+ },
+ "arabic-search-typescript": {
+  "run": "const products = [{ name: \"قهوة عربية ٢٥٠ جم\" }, { name: \"قَهْوَة تركية\" }, { name: \"شاي أخضر\" }];\nconsole.log(searchArabic(products, \"قهوه\", (p) => p.name).map((p) => p.name).join(\"\\n\"));\nconsole.log(searchArabic(products, \"250\", (p) => p.name).length);"
+ },
+ "flutter-arabic-normalize": {
+  "run": "import 'dart:io';\nimport 'dart:convert';\nvoid main() {\n  stdout.encoding = utf8;\n  print(normalizeArabic('أَهْلاً  بالمَدْرسةِ'));\n  print(toWesternDigits('طلب ٢٠٢٦'));\n}"
+ }
+}
