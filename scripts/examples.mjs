@@ -2674,5 +2674,180 @@ export default {
         "download(\"customers.csv\", \"الاسم,المدينة\\nسارة,الرياض\");"
       ]
     ]
+  },
+  "tafqit-sar": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "for a in [1, 2, 3, 11, 25, 100, 200, 215, 2000, 2500, 12345.67, 3000000, 0.5]:\n    print(a, \"←\", tafqit(a))"
+      ],
+      [
+        "الناتج",
+        "rtl",
+        "1 ← فقط ريال واحد لا غير\n2 ← فقط ريالان لا غير\n3 ← فقط ثلاثة ريالات لا غير\n11 ← فقط أحد عشر ريالاً لا غير\n25 ← فقط خمسة وعشرون ريالاً لا غير\n100 ← فقط مئة ريال لا غير\n200 ← فقط مئتا ريال لا غير\n215 ← فقط مئتان وخمسة عشر ريالاً لا غير\n2000 ← فقط ألفا ريال لا غير\n2500 ← فقط ألفان وخمسمئة ريال لا غير\n12345.67 ← فقط اثنا عشر ألفاً وثلاثمئة وخمسة وأربعون ريالاً وسبع وستون هللة لا غير\n3000000 ← فقط ثلاثة ملايين ريال لا غير\n0.5 ← فقط خمسون هللة لا غير"
+      ]
+    ]
+  },
+  "zatca-qr-tlv": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "const qr = zatcaQr({ seller: \"متجر النخبة\", vatNumber: \"300000000000003\",\n  timestamp: \"2026-03-05T14:30:00Z\", total: \"115.00\", vatTotal: \"15.00\" });\n// ثم نفك الترميز للتحقق"
+      ],
+      [
+        "الناتج",
+        "ltr",
+        "ARXZhdiq2KzYsSDYp9mE2YbYrtio2KkCDzMwMDAwMDAwMDAwMDAwMwMUMjAyNi0wMy0wNVQxNDozMDowMFoEBjExNS4wMAUFMTUuMDA=\n1: متجر النخبة\n2: 300000000000003\n3: 2026-03-05T14:30:00Z\n4: 115.00\n5: 15.00"
+      ]
+    ]
+  },
+  "validate-saudi-iban": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "for x in [\"SA03 8000 0000 6080 1016 7519\", \"SA0380000000608010167518\", \"AE070331234567890123456\"]:\n    print(x, is_valid_saudi_iban(x))"
+      ],
+      [
+        "الناتج",
+        "ltr",
+        "SA03 8000 0000 6080 1016 7519 True\nSA0380000000608010167518 False\nAE070331234567890123456 False"
+      ]
+    ]
+  },
+  "validate-saudi-id": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "// أرقام تجريبية مولّدة\n[\"1000000008\", \"٢٠٠٠٠٠٠٠٠٦\", \"1000000000\", \"3000000000\"].map(checkSaudiId);"
+      ],
+      [
+        "الناتج",
+        "ltr",
+        "1000000008 {\"valid\":true,\"type\":\"مواطن\"}\n٢٠٠٠٠٠٠٠٠٦ {\"valid\":true,\"type\":\"مقيم\"}\n1000000000 {\"valid\":false}\n3000000000 {\"valid\":false}"
+      ]
+    ]
+  },
+  "arabizi-to-arabic": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "arabizi(\"ana 3rbi 7abeeb shukran 2026 kteer\")"
+      ],
+      [
+        "الناتج",
+        "rtl",
+        "انا عربي حابيب شكران 2026 كتير"
+      ]
+    ]
+  },
+  "match-arabic-names-english": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "for a, b in [...]:  # أزواج أسماء\n    print(a, \"|\", b, \"→\", same_name(a, b), name_key(a), \"/\", name_key(b))"
+      ],
+      [
+        "الناتج",
+        "ltr",
+        "Mohammed | Muhammad → True mhmd / mhmd\nMohamed Al-Qahtani | Muhammad Alkahtani → True mhmd khtn / mhmd khtn\nAhmed | Ahmad → True ahmd / ahmd\nAbdullah | Abdallah → True abdl / abdl\nKhaled | Khalid → True khld / khld\nSaad | Saeed → False sd / syd\nSaid | Saeed → True syd / syd"
+      ]
+    ]
+  },
+  "arabic-rag-chunking": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "doc = \"# الإرجاع\\n\\nمدة الإرجاع سبعة أيام. ... # الشحن ...\"\nfor c in rag_chunks(doc, size=45, overlap=1):\n    print(c[\"title\"], \"|\", c[\"text\"])"
+      ],
+      [
+        "الناتج",
+        "rtl",
+        "الإرجاع | مدة الإرجاع سبعة أيام. يشترط وجود الفاتورة.\nالإرجاع | يشترط وجود الفاتورة. لا يشمل العروض.\nالشحن | الشحن خلال ثلاثة أيام. مجاني فوق مئتي ريال."
+      ]
+    ]
+  },
+  "arabic-search-typescript": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "searchArabic(products, \"قهوه\", (p) => p.name)\nsearchArabic(products, \"250\", (p) => p.name).length"
+      ],
+      [
+        "الناتج",
+        "rtl",
+        "قهوة عربية ٢٥٠ جم\nقَهْوَة تركية\n1"
+      ]
+    ]
+  },
+  "flutter-arabic-normalize": {
+    "real": true,
+    "parts": [
+      [
+        "الاستدعاء",
+        "ltr",
+        "normalizeArabic('أَهْلاً  بالمَدْرسةِ');\ntoWesternDigits('طلب ٢٠٢٦');"
+      ],
+      [
+        "الناتج",
+        "rtl",
+        "اهلا بالمدرسه\nطلب 2026"
+      ]
+    ]
+  },
+  "arabic-pdf-print": {
+    "note": "جرّبناه بطباعة Edge إلى PDF فخرجت الحروف متصلة والاتجاه صحيحاً.",
+    "parts": [
+      [
+        "من سطر الأوامر",
+        "ltr",
+        "msedge --headless --print-to-pdf=invoice.pdf invoice.html"
+      ]
+    ]
+  },
+  "elasticsearch-arabic-analyzer": {
+    "note": "طلب للتجربة، ولم نشغّله على خادم في بيئتنا.",
+    "parts": [
+      [
+        "جرّب المحلل",
+        "ltr",
+        "GET /articles/_analyze\n{ \"analyzer\": \"arabic_custom\", \"text\": \"القهوة العربية في المقاهي ١٢\" }"
+      ]
+    ]
+  },
+  "postgres-arabic-search": {
+    "note": "استعلام للتجربة، ولم نشغّله على خادم في بيئتنا.",
+    "parts": [
+      [
+        "شاهد الاشتقاق",
+        "ltr",
+        "SELECT to_tsvector('arabic', 'القهوة العربية في المقاهي');"
+      ]
+    ]
+  },
+  "laravel-saudi-phone-rule": {
+    "note": "مثال على الاستدعاء، ولم نشغّله في بيئتنا.",
+    "parts": [
+      [
+        "الاستخدام",
+        "ltr",
+        "SaudiMobile::normalize('٠٥٥ ١٢٣ ٤٥٦٧');"
+      ]
+    ]
   }
 };
