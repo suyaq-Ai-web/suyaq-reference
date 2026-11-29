@@ -117,7 +117,7 @@ const CSS = `:root{--bg:#0F1714;--p1:#151F1B;--p2:#1B2722;--bd:#283731;--tx:#E9E
 a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}main a:not(.btn),footer a{text-decoration:underline;text-underline-offset:3px}
 header{display:flex;flex-wrap:wrap;row-gap:6px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--bd)}header .logo{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-weight:700;font-size:21px;color:var(--tx);display:flex;gap:10px;align-items:center;text-decoration:none!important}
 .mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ac);color:var(--acink);font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:16px;line-height:1}
-header .sp{flex:1}main{max-width:860px;margin:0 auto;padding:28px 20px 70px}
+header .sp{flex:1}header a.sug{white-space:nowrap;margin-inline-start:14px;font-weight:600;padding:8px 16px;border-radius:999px;background:#2f9e74;color:#fff;text-decoration:none}header a.sug:hover{background:#278862;color:#fff}main{max-width:860px;margin:0 auto;padding:28px 20px 70px}
 .crumb{color:var(--mut);font-size:14px;margin-bottom:10px}h1{font-size:28px;line-height:1.4;margin-bottom:8px}h2{font-size:19px;margin:30px 0 10px}
 .pill{display:inline-block;border:1px solid var(--bd);border-radius:999px;padding:1px 12px;font-size:13px;color:var(--mut);margin-inline-end:6px}
 .lead{color:var(--mut);margin:10px 0 18px}pre{background:var(--p1);border:1px solid var(--bd);border-radius:12px;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:14px;line-height:1.7;text-align:start}pre[dir=ltr]{direction:ltr;text-align:left}pre.ex code{display:block;unicode-bidi:plaintext}
@@ -134,11 +134,11 @@ ${FONT}
 <style>${CSS}</style>
 </head>
 <body>
-<header><a class="logo" href="/"><span class="mark" aria-hidden="true">س</span>${NAME}</a><span class="sp"></span><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="${REPO}" rel="noopener">GitHub</a><a href="/suggest/">اقترح</a></header>
+<header><a class="logo" href="/"><span class="mark" aria-hidden="true">س</span>${NAME}</a><span class="sp"></span><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="${REPO}" rel="noopener">GitHub</a><a class="sug" href="/suggest/">+ اقترح برومبت</a></header>
 <main>
 ${body}
 </main>
-<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح</a><a href="/about/" rel="author">إعداد: ${AUTHOR}</a></nav></footer>
+<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a><a href="/about/" rel="author">إعداد: ${AUTHOR}</a></nav></footer>
 </body>
 </html>`;
 

@@ -55,6 +55,8 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .ib:hover{color:var(--tx);background:var(--s2)}
 .gh{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--mu);font-size:14px;padding:7px 12px;border:1px solid var(--ln);border-radius:10px}
 .gh:hover{color:var(--tx);border-color:var(--ln2)}
+.sug{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;background:#2f9e74;color:#fff}
+.sug:hover{background:#278862;color:#fff}
 .theme .sun{display:none}
 :root[data-theme=light] .theme .sun{display:block}:root[data-theme=light] .theme .moon{display:none}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .theme .sun{display:block}:root:not([data-theme=dark]) .theme .moon{display:none}}
@@ -228,6 +230,7 @@ body.lock .foot{display:none}
   <div class="sp"></div>
   <button class="ib theme" id="theme" type="button" aria-label="تبديل الوضع الليلي والنهاري"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
   <a class="gh" href="https://github.com/khly500/suyaq-reference" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span>GitHub</span></a>
+  <a class="sug" href="/suggest/">+ اقترح برومبت</a>
 </header>
 
 <main>
@@ -282,7 +285,7 @@ body.lock .foot{display:none}
 </section>
 </main>
 
-<footer class="foot" aria-label="روابط الموقع"><nav class="foot-in"><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/about/" rel="author">إعداد: خليل عبدالرحمن الشمردل</a><a href="/suggest/">اقترح</a></nav></footer>
+<footer class="foot" aria-label="روابط الموقع"><nav class="foot-in"><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/about/">عن الموقع</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/about/" rel="author">إعداد: خليل عبدالرحمن الشمردل</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
