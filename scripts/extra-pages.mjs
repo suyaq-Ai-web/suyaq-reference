@@ -68,10 +68,32 @@ print(cidar)</code></pre>
     title: `أدوات للمطور العربي | ${NAME}`,
     description: 'أدوات مجانية تعمل في متصفحك بدون إرسال نصك لأي خادم: حاسبة توكنز العربي وتكلفة النماذج وغيرها.',
     body: `${crumb('الأدوات')}<h1>أدوات للمطور العربي</h1><p class="lead">أدوات صغيرة مجانية تعمل داخل متصفحك، ولا يُرسل نصك إلى أي خادم.</p>
-<ul class="l"><li><a href="/tools/token-calculator/">حاسبة توكنز العربي والتكلفة</a><small>الصق نصك العربي واعرف كم توكناً يستهلك وكم يكلفك.</small></li></ul>`,
+<ul class="l"><li><a href="/tools/arabic-text/">أدوات النص العربي</a><small>إزالة التشكيل، تحويل الأرقام، تنظيف النص، وعدّ الكلمات والحروف.</small></li><li><a href="/tools/token-calculator/">حاسبة توكنز العربي والتكلفة</a><small>الصق نصك العربي واعرف كم توكناً يستهلك وكم يكلفك.</small></li></ul>`,
   });
 
   const wj = JSON.stringify({ o: WEIGHTS.o200k.w, c: WEIGHTS.cl100k.w, po: WEIGHTS.o200k.p90, pc: WEIGHTS.cl100k.p90 });
+  // ---------- أدوات النص العربي (كل المعالجة في المتصفح) ----------
+  const toolJs = fs.readFileSync(path.join(ROOT, 'scripts', 'tool-arabic.js'), 'utf8').replace(/\r\n/g, '\n');
+  add('/tools/arabic-text/', {
+    title: `إزالة التشكيل وتحويل الأرقام وعدّ الكلمات | ${NAME}`,
+    description: 'أدوات مجانية للنص العربي: إزالة التشكيل، تحويل الأرقام الهندية والإنجليزية، تنظيف النص من الروابط والإيموجي، وعدّ الكلمات. تعمل في متصفحك.',
+    body: `${crumb('<a href="/tools/">الأدوات</a> / النص العربي')}<h1>أدوات النص العربي</h1>
+<p class="lead">الصق نصك واختر ما تريد. المعالجة كلها في متصفحك، ولا يُرسل النص إلى أي خادم.</p>
+<style>.at textarea{width:100%;min-height:160px;resize:vertical;font:inherit;background:var(--p1);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.at label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}.at .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}.at .stats div{border:1px solid var(--bd);background:var(--p1);border-radius:10px;padding:8px 12px}.at .stats b{display:block;font-size:22px}.at .stats small{color:var(--mut)}.at #msg{color:var(--ac);font-size:14px;min-height:22px;margin-top:6px}</style>
+<div class="at">
+<label for="in">النص</label><textarea id="in" dir="auto" placeholder="الصق أو اكتب النص هنا…"></textarea>
+<div class="stats"><div><b id="nw">0</b><small>كلمة</small></div><div><b id="nl">0</b><small>حرف</small></div><div><b id="nc">0</b><small>خانة (مع المسافات)</small></div><div><b id="nm">0</b><small>دقيقة قراءة تقريباً</small></div></div>
+<div><button class="btn pri" type="button" data-op="tashkeel">إزالة التشكيل</button><button class="btn" type="button" data-op="western">أرقام ١٢٣ إلى 123</button><button class="btn" type="button" data-op="arabic">أرقام 123 إلى ١٢٣</button><button class="btn" type="button" data-op="clean">تنظيف النص</button></div>
+<label for="out">الناتج</label><textarea id="out" dir="auto" readonly></textarea>
+<div><button class="btn" type="button" id="copy">نسخ الناتج</button><button class="btn" type="button" id="use">استخدم الناتج كنص</button><button class="btn" type="button" id="clear">مسح</button></div>
+<div id="msg" role="status"></div>
+</div>
+<h2>ماذا تفعل كل أداة؟</h2>
+<ul class="l"><li>إزالة التشكيل<small>تحذف الحركات والشدة والسكون والتطويل، وتبقي الحروف كما هي.</small></li><li>تحويل الأرقام<small>بين الأرقام العربية المشرقية (١٢٣) والأرقام (123).</small></li><li>تنظيف النص<small>يحذف الروابط وحسابات @ والإيموجي وعلامة # والمسافات الزائدة، ويحافظ على الأسطر.</small></li><li>العدّ<small>الكلمات والحروف تُحسب تلقائياً أثناء الكتابة، ووقت القراءة على أساس 180 كلمة في الدقيقة.</small></li></ul>
+<p class="lead">تريد الكود نفسه في مشروعك؟ ${link('c8', 'إزالة التشكيل')}، ${link('c3', 'تحويل الأرقام')}، ${link('c17', 'تنظيف النص')}.</p>
+<script>` + toolJs + `</script>`,
+  });
+
   add('/tools/token-calculator/', {
     title: `حاسبة توكنز العربي وتكلفة النماذج | ${NAME}`,
     description: 'الصق نصاً عربياً واعرف عدد التوكنز التقريبي وتكلفته في نماذج OpenAI. تعمل في متصفحك دون إرسال نصك لأي خادم.',
