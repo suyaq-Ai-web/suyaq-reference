@@ -32,3 +32,5 @@ jobs:
         run: node scripts/test-store-bot.mjs
       - name: اسأل سِياق
         run: node scripts/test-ask.mjs
+      - name: معمار سِياق
+        run: node scripts/test-architect.mjs
