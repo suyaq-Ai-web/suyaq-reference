@@ -1,6 +1,6 @@
 تشغيل المشروع
 ```bash
-git clone https://github.com/khly500/suyaq-reference.git
+git clone https://github.com/suyaq-Ai-web/suyaq-reference.git
 cd suyaq-reference
 npm run validate   # فحص data.js
 npm run build      # يولّد مجلد dist/ (لا يحتاج npm install)

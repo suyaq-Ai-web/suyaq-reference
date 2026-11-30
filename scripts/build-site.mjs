@@ -14,7 +14,7 @@ const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://suyaq.com';
 const NAME = 'سِياق';
 const TAGLINE = 'مرجع المطوّر العربي للذكاء الاصطناعي';
-const REPO = 'https://github.com/khly500/suyaq-reference';
+const REPO = 'https://github.com/suyaq-Ai-web/suyaq-reference';
 const NOW = new Date().toISOString().slice(0, 10);
 
 // المؤسس: يربط اسمه بالموقع في محركات البحث
@@ -29,6 +29,7 @@ const PERSON = { '@context': 'https://schema.org', '@type': 'Person', '@id': AUT
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'), ctx);
 const DATA = ctx.window.DATA;
+const DATES = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'dates.json'), 'utf8'));
 const SUGGESTIONS = { 'اللهجة المطلوبة': ['سعودية بيضاء', 'فصحى رسمية', 'خليجية', 'مصرية', 'شامية', 'مغربية'], 'النبرة': ['ودّية', 'رسمية', 'اعتذارية', 'حماسية'], 'النبرة المطلوبة': ['ودّية', 'رسمية', 'مختصرة'], 'اللغة': ['Python', 'JavaScript', 'TypeScript', 'PHP', 'Dart', 'SQL'], 'اللغة أو الإطار': ['Python / FastAPI', 'Node.js / Express', 'Laravel', 'Flutter', 'React'], 'نوع قاعدة البيانات': ['PostgreSQL', 'MySQL', 'SQLite', 'SQL Server'], 'مستوى الشخص': ['طفل عمره 9 سنوات', 'طالب جامعي', 'متخصص'], 'المنصة': ['سناب', 'إنستغرام', 'X', 'تيك توك', 'لينكدإن'] }; const REMOVED = ctx.window.REMOVED || {}; const relatedOf = (d) => ctx.window.related(d, DATA); const SUGGEST = REPO + '/issues/new?template=prompt_suggestion.yml';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -71,6 +72,7 @@ const head = ({ title, description, path: p, type = 'website', ld = [] }) => `<m
 <meta name="theme-color" content="#0F1714" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F5F7F5" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="${NAME}" href="/rss.xml">
 <meta property="og:site_name" content="${NAME}">
@@ -113,7 +115,7 @@ fs.copyFileSync(path.join(ROOT, 'data.js'), path.join(DIST, 'data.js'));
 const CSS = `:root{--bg:#0F1714;--p1:#151F1B;--p2:#1B2722;--bd:#283731;--tx:#E9EEEA;--mut:#A3B3AC;--ac:#46B98E;--acink:#06140E;--gold:#E0A63E;--mono:'IBM Plex Mono','IBM Plex Sans Arabic',ui-monospace,Consolas,monospace;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#F5F7F5;--p1:#FFFFFF;--p2:#EEF2EF;--bd:#DCE3DF;--tx:#13201A;--mut:#4A5A52;--ac:#1A6E4E;--acink:#FFFFFF;--gold:#8A5400;color-scheme:light}}
 :root[data-theme=light]{--bg:#F5F7F5;--p1:#FFFFFF;--p2:#EEF2EF;--bd:#DCE3DF;--tx:#13201A;--mut:#4A5A52;--ac:#1A6E4E;--acink:#FFFFFF;--gold:#8A5400;color-scheme:light}
-*{box-sizing:border-box;margin:0}body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.8;font-size:16px}
+*{box-sizing:border-box;margin:0}.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.skip:focus{width:auto;height:auto;clip:auto;top:8px;right:8px;z-index:90;background:var(--ac);color:var(--acink);padding:8px 14px;border-radius:9px;font-weight:600}main:focus{outline:none}body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.8;font-size:16px}
 a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}main a:not(.btn),footer a{text-decoration:underline;text-underline-offset:3px}
 header{display:flex;flex-wrap:wrap;row-gap:6px;gap:16px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--bd)}header .logo{font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif;font-weight:700;font-size:21px;color:var(--tx);display:flex;gap:10px;align-items:center;text-decoration:none!important}
 .mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--ac);color:var(--acink);font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:16px;line-height:1}
@@ -134,8 +136,9 @@ ${FONT}
 <style>${CSS}</style>
 </head>
 <body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 <header><a class="logo" href="/"><span class="mark" aria-hidden="true">س</span>${NAME}</a><span class="sp"></span><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/datasets/">بيانات وتقييم</a><a class="x" href="/pitfalls/">أخطاء شائعة</a><a href="/faq/">الأسئلة</a><a class="x" href="/api/">API</a><a class="gstar" href="${REPO}" rel="noopener">★ أعطنا نجمة</a><a class="sug" href="/suggest/">+ اقترح برومبت</a></header>
-<main>
+<main id="main" tabindex="-1">
 ${body}
 </main>
 <footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
@@ -164,7 +167,7 @@ const vars = isP ? [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) =>
 const title = !isP && d.en ? `${d.title} — ${d.en} | ${NAME}` : d.title.length > 40 ? `${d.title} | ${NAME}` : !isP && d.title.endsWith(`(${d.lang})`) ? `${d.title} — كود جاهز | ${NAME}` : `${d.title} — ${isP ? 'برومبت عربي جاهز' : `كود ${d.lang} جاهز`} | ${NAME}`;
 const description = clip(isP ? `${d.title}: برومبت عربي جاهز للنسخ والتجربة. ${d.desc}` : `${d.desc} (${d.en})`, 158);
 const ld = [
-{ '@context': 'https://schema.org', '@type': isP ? 'CreativeWork' : 'SoftwareSourceCode', author: { '@type': 'Person', '@id': AUTHOR_ID, name: AUTHOR, url: SITE + '/about/' }, name: d.title, description: d.desc, inLanguage: 'ar', url: SITE + d.url, genre: d.cat, ...(isP ? { text: d.body } : { programmingLanguage: d.lang, codeSampleType: 'snippet', text: d.body }), isPartOf: { '@type': 'WebSite', name: NAME, url: SITE + '/' }, license: 'https://opensource.org/licenses/MIT' },
+{ '@context': 'https://schema.org', '@type': isP ? 'CreativeWork' : 'SoftwareSourceCode', author: { '@type': 'Person', '@id': AUTHOR_ID, name: AUTHOR, url: SITE + '/about/' }, name: d.title, description: d.desc, inLanguage: 'ar', url: SITE + d.url, ...(DATES[d.id] ? { datePublished: DATES[d.id][0], dateModified: DATES[d.id][1] } : {}), genre: d.cat, ...(isP ? { text: d.body } : { programmingLanguage: d.lang, codeSampleType: 'snippet', text: d.body }), isPartOf: { '@type': 'WebSite', name: NAME, url: SITE + '/' }, license: 'https://opensource.org/licenses/MIT' },
 { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
 { '@type': 'ListItem', position: 1, name: NAME, item: SITE + '/' },
 { '@type': 'ListItem', position: 2, name: d.cat, item: `${SITE}/c/${slugOf(d.cat)}/` },
@@ -247,6 +250,7 @@ write('api/openapi.json', JSON.stringify({ openapi: '3.1.0', info: { title: 'Suy
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${NAME} — ${TAGLINE}</title><link>${SITE}/</link><description>${esc(homeDesc)}</description><language>ar</language>\n${DATA.slice(0, 50).map((d) => `<item><title>${esc(d.title)}</title><link>${SITE}${d.url}</link><guid>${SITE}${d.url}</guid><description>${esc(d.desc)}</description><category>${esc(d.cat)}</category></item>`).join('\n')}\n</channel></rss>\n`);
 write('404.html', page({ title: `الصفحة غير موجودة | ${NAME}`, description: 'الصفحة المطلوبة غير موجودة.', path: '/404.html', body: `<h1>الصفحة غير موجودة</h1><p class="lead">ربما تغيّر الرابط. <a href="/">ارجع إلى المكتبة</a>.</p>` }).replace('content="index,follow,max-snippet:-1,max-image-preview:large"', 'content="noindex"'));
+for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(DIST, f));
 for (const f of ['favicon.svg', 'site.webmanifest', 'stats.js', 'v.js', 'ask.js']) {
 const src = path.join(ROOT, 'public', f);
 if (fs.existsSync(src)) write(f, fs.readFileSync(src, 'utf8').replace(/^\uFEFF/, ''));

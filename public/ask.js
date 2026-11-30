@@ -1,7 +1,7 @@
 // زر «اسأل سِياق»
 (function () {
   var css = document.createElement('style');
-  css.textContent = 'body.lock .askb,body.lock .askp{display:none}.askb{position:fixed;left:16px;bottom:72px;z-index:60;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;border:0;border-radius:999px;padding:11px 18px;background:#2f9e74;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}' +
+  css.textContent = 'body.lock .askb,body.lock .askp{display:none}.askb{position:fixed;left:16px;bottom:72px;z-index:60;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;border:0;border-radius:999px;padding:11px 18px;background:#1d7655;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}' +
     '.askp{position:fixed;left:16px;bottom:124px;z-index:60;width:min(360px,calc(100vw - 32px));max-height:min(520px,70vh);display:flex;flex-direction:column;background:#121a17;color:#e9f0ee;border:1px solid #2a3a35;border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.5);direction:rtl;text-align:right;font-size:14.5px;line-height:1.7}' +
     '.askp[hidden]{display:none}.askp header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:0;border-bottom:1px solid #2a3a35;margin:0;font-weight:700}.askp header button{font:inherit;background:none;border:0;color:#93a6a0;cursor:pointer;font-size:20px;line-height:1}' +
     '.askp .log{overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.askp .me{align-self:flex-start;background:#24342e;border-radius:12px;padding:7px 12px;white-space:pre-wrap}.askp .bot a{display:block;margin-top:6px;border:1px solid #2f9e74;border-radius:10px;padding:7px 12px;color:#e9f0ee;text-decoration:none}.askp .bot a small{color:#93a6a0;margin-inline-start:6px}' +

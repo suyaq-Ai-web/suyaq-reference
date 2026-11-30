@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "homepage": "https://suyaq.com",
-  "repository": { "type": "git", "url": "git+https://github.com/khly500/suyaq-reference.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/suyaq-Ai-web/suyaq-reference.git" },
   "scripts": {
     "validate": "node scripts/validate-prompts.mjs",
     "build": "node scripts/build-site.mjs && node scripts/audit-site.mjs",
