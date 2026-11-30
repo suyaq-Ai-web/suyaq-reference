@@ -137,7 +137,7 @@
   function apisText(spec) {
     var out = ['الخدمات التي تربطها:', ''];
     integrations(spec).forEach(function (x) { out.push('• ' + x.name + ': ' + x.how, '  ' + x.links.map(function (l) { return l[0] + ' ' + l[1]; }).join(' | ')); });
-    if (spec.type === 'bot') out.push('• قناة البوت:', '  Telegram https://core.telegram.org/bots/api | WhatsApp https://developers.facebook.com/docs/whatsapp/cloud-api', '  أكواد جاهزة: https://suyaq.com/p/telegram-bot-webhook-javascript/ | https://suyaq.com/p/whatsapp-cloud-webhook-javascript/');
+    if (spec.type === 'bot') out.push('• قناة البوت:', '  Telegram https://core.telegram.org/bots/api | WhatsApp https://developers.facebook.com/docs/whatsapp/cloud-api', '  بوت يرد من معلوماتك: https://suyaq.com/p/bot-from-files-whatsapp-telegram-javascript/', '  أكواد جاهزة: https://suyaq.com/p/telegram-bot-webhook-javascript/ | https://suyaq.com/p/whatsapp-cloud-webhook-javascript/');
     if (!integrations(spec).length) out.push('• لا توجد خدمات خارجية مختارة.');
     out.push('', 'نقاط النهاية التي يحتاجها خادمك:', '');
     var E = { booking: ['GET /services', 'GET /slots?service_id&date', 'POST /bookings', 'POST /bookings/:id/cancel'], store: ['GET /products', 'POST /orders', 'GET /orders/:id'], delivery: ['GET /merchants', 'GET /merchants/:id/menu', 'POST /orders', 'POST /orders/:id/status'], content: ['GET /courses', 'POST /enrollments', 'GET /lessons/:id (بعد التحقق من الاشتراك)'], system: ['GET /clients', 'POST /tasks', 'PATCH /tasks/:id'] };
