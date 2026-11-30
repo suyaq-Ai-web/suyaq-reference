@@ -1,4 +1,5 @@
 // scripts/extra-pages.mjs — صفحات الأدوات والأسئلة الشائعة والأخطاء الشائعة (تُستدعى من build-site.mjs)
+import HOW, { CHECKED as HOW_DATE } from './how.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import PITFALLS from './pitfalls.mjs';
@@ -68,6 +69,24 @@ include_ar = load_dataset("CohereLabs/include-base-44", "Arabic")
 print(cidar)</code></pre>
 <p class="lead">للنماذج العربية نفسها انظر <a href="/models/">دليل النماذج</a>. تعرف مجموعة أو أداة عربية تستحق الإضافة؟ <a href="${SUGGEST}" target="_blank" rel="noopener">اقترحها</a>.</p>`,
   });
+
+  // ---------- أدلة «كيف أسوي» ----------
+  {
+    add('/how/', {
+      title: `كيف أسوي؟ أدلة عربية لمشروعك على الإنترنت | ${NAME}`,
+      description: 'أدلة عربية خطوة بخطوة: ربط الدفع بمدى، بوت واتساب، متجر إلكتروني، وتطبيق جوال، مع أدوات وأكواد جاهزة.',
+      body: `${crumb('كيف أسوي')}<h1>كيف أسوي؟</h1><p class="lead">أدلة عربية من الصفر للنهاية، وفي كل دليل أداة أو كود جاهز.</p><ul class="l">${HOW.map((g) => `<li><a href="/how/${g.slug}/">${g.title}</a><small>${g.description}</small></li>`).join('')}</ul><p class="lead">ما لقيت اللي تبيه؟ <a href="/suggest/">اقترح دليلاً</a>، أو جرّب <a href="/architect/">معمار سِياق</a>.</p>`,
+    });
+    for (const g of HOW) {
+      const path_ = `/how/${g.slug}/`;
+      const body = `${crumb('<a href="/how/">كيف أسوي</a>')}<h1>${g.title}</h1><p class="lead">${g.intro}</p>${g.sections.map(([h, html]) => `<h2>${h}</h2>${html}`).join('')}<p class="lead" style="font-size:13.5px">تحققنا من المصادر يوم <bdi dir="ltr">${HOW_DATE}</bdi>. الأسعار والشروط تتغير، فارجع للمصدر قبل القرار.</p><h2>أدلة أخرى</h2><ul class="l">${HOW.filter((x) => x !== g).map((x) => `<li><a href="/how/${x.slug}/">${x.title}</a></li>`).join('')}</ul>`;
+      for (const m of body.matchAll(/href="\/p\/([^/"]+)\/"/g)) if (!has(m[1])) throw new Error('دليل يربط عنصراً غير موجود: ' + m[1]);
+      add(path_, {
+        title: `${g.title} | ${NAME}`, description: g.description, body,
+        ld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, inLanguage: 'ar', url: SITE + path_, datePublished: '2026-11-30', dateModified: '2026-11-30', author: { '@type': 'Person', name: 'خليل الشمردل', url: SITE + '/about/' }, publisher: { '@type': 'Organization', name: NAME, url: SITE + '/' } }],
+      });
+    }
+  }
 
   // ---------- معمار سِياق ----------
   {
