@@ -46,7 +46,7 @@ for (const type of Object.keys(A.TYPES)) {
       }
       if (mask % 97 === 0 || mask === (1 << keys.length) - 1) scripts.push(A.sql(spec));
       if (mask % 211 === 0) {
-        for (const text of [A.prompt(spec), A.prd(spec), A.apisText(spec), A.botPrompt(spec), A.costText(spec, 1000, [['نموذج', 1, 2]])]) {
+        for (const text of [A.rules(spec), A.prompt(spec), A.prd(spec), A.apisText(spec), A.botPrompt(spec), A.costText(spec, 1000, [['نموذج', 1, 2]])]) {
           if (/undefined|NaN|\[object/.test(text)) bad.push('نص معطوب: ' + type + kind + mask);
         }
         eq('رابط المشاركة', plain(A.decode('#' + A.encode(spec))), spec);
@@ -65,6 +65,8 @@ for (const purpose of Object.keys(A.PURPOSES)) for (const dialect of Object.keys
   eq('رابط البوت', plain(A.decode('#' + A.encode(spec))), spec);
 }
 for (const b of Object.keys(A.BUDGETS)) for (const type of Object.keys(A.TYPES)) if (/undefined|NaN/.test(A.alternatives({ ...base, type }, b))) bad.push('بدائل معطوبة: ' + b + type);
+const rf = A.rules({ idea: 'متجر', type: 'web', kind: 'store', features: ['payment'], users: 1 });
+for (const must of ['## العربية والاتجاه من اليمين', '## الأمان', 'docs/schema.sql', 'orders']) if (!rf.includes(must)) bad.push('ملف القواعد ينقصه: ' + must);
 eq('رابط تالف', A.decode('#p=%7Bbad'), null);
 eq('نوع غير معروف', A.decode('#p=' + encodeURIComponent('["x","__proto__","store",[],1]')), null);
 

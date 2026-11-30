@@ -188,6 +188,16 @@
     return out.join('\n');
   }
 
+  // ---------- ملف قواعد المشروع (CLAUDE.md أو .cursorrules) ----------
+  // نأخذ أقسام العربية والأمان من أمر البناء نفسه حتى لا يختلفا
+  function rules(spec) {
+    var all = prompt(spec);
+    var part = function (from, to) { var a = all.indexOf(from), b = all.indexOf(to); return all.slice(a, b).trim(); };
+    return ['# قواعد المشروع', '', 'اقرأ هذا الملف قبل أي تعديل.', '', '## المشروع', idea(spec), TYPES[spec.type] + ' — ' + KINDS[spec.kind], '', '## المزايا']
+      .concat(spec.features.map(function (k) { return '- ' + FEATURES[k]; }))
+      .concat(['', '## التقنيات'], stack(spec).map(function (s) { return '- ' + s; }), ['- لا تضف مكتبة جديدة دون سبب مذكور.', '', part('## العربية والاتجاه من اليمين', '## قاعدة البيانات'), '', '## قاعدة البيانات', '- الجداول: ' + tables(spec).map(function (t) { return t[0]; }).join('، ') + '.', '- المخطط في docs/schema.sql، وأي تغيير يكون بملف ترحيل جديد لا بتعديل القديم.', '- المبالغ أعداد صحيحة بالهللات.', '', '## طريقة العمل', '- اعرض الخطة قبل الكود، ونفّذ خطوة واحدة في كل مرة.', '- لا تعدّل ملفات خارج المطلوب، ولا تحذف شيئاً دون إذن.', '- بعد كل تغيير: كيف أشغّله وأتأكد منه.', '- لا تقل «تم» لشيء لم تشغّله.', '- لا تخترع واجهة برمجية لخدمة خارجية: راجع توثيقها.']).join('\n');
+  }
+
   // ---------- مولّد البوت ----------
   var PURPOSES = {
     support: ['دعم العملاء', ['أجب عن أسئلة العملاء من المعلومات المعطاة.', 'عند الشكوى: اعتذر باختصار، وخذ رقم الطلب ووصف المشكلة، ثم حوّل لموظف.']],
@@ -294,7 +304,7 @@
     } catch (e) { return null; }
   }
 
-  root.SArch = { TYPES: TYPES, KINDS: KINDS, FEATURES: FEATURES, detect: detect, tables: tables, sql: sql, stack: stack, integrations: integrations, apisText: apisText, prompt: prompt, prd: prd, botPrompt: botPrompt, botOutput: botOutput, PURPOSES: PURPOSES, DIALECTS: DIALECTS, FORMATS: FORMATS, BUDGETS: BUDGETS, alternatives: alternatives, cost: cost, costText: costText, encode: encode, decode: decode };
+  root.SArch = { TYPES: TYPES, KINDS: KINDS, FEATURES: FEATURES, detect: detect, tables: tables, sql: sql, stack: stack, integrations: integrations, apisText: apisText, prompt: prompt, prd: prd, rules: rules, botPrompt: botPrompt, botOutput: botOutput, PURPOSES: PURPOSES, DIALECTS: DIALECTS, FORMATS: FORMATS, BUDGETS: BUDGETS, alternatives: alternatives, cost: cost, costText: costText, encode: encode, decode: decode };
 
   // ---------- ربط الصفحة ----------
   var doc = root.document, box = doc && doc.querySelector('.arch');
@@ -317,7 +327,7 @@
   }
   function render() {
     var s = read();
-    var make = { prompt: function () { return prompt(s); }, prd: function () { return prd(s); }, sql: function () { return sql(s); }, apis: function () { return apisText(s); }, cost: function () { return costText(s, s.users, prices) + '\n\n' + alternatives(s, s.budget); }, bot: function () { return botOutput(s, s.bot); } };
+    var make = { rules: function () { return rules(s); }, prompt: function () { return prompt(s); }, prd: function () { return prd(s); }, sql: function () { return sql(s); }, apis: function () { return apisText(s); }, cost: function () { return costText(s, s.users, prices) + '\n\n' + alternatives(s, s.budget); }, bot: function () { return botOutput(s, s.bot); } };
     var hasBot = s.type === 'bot' || s.features.indexOf('ai') !== -1;
     $('[data-tab="bot"]').hidden = !hasBot;
     if (tab === 'bot' && !hasBot) tab = 'prompt';
@@ -343,6 +353,15 @@
     if (!root.navigator.clipboard) return;
     root.navigator.clipboard.writeText(text).then(function () { btn.textContent = 'تم النسخ ✓'; setTimeout(function () { btn.textContent = label; }, 1500); }, function () {});
   }
+  function download(name, text) {
+    var a = doc.createElement('a');
+    a.href = root.URL.createObjectURL(new root.Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }));
+    a.download = name;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    root.URL.revokeObjectURL(a.href);
+  }
   $('#ago').addEventListener('click', function () { build(true); result.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   box.addEventListener('change', function (e) { if (e.target !== ideaBox && !result.hidden) render(); });
   usersBox.addEventListener('input', function () { if (!result.hidden) render(); });
@@ -353,9 +372,16 @@
     if (!b) return;
     if (b.hasAttribute('data-tab')) { tab = b.getAttribute('data-tab'); render(); }
     if (b.id === 'acopy') copy(b, outBox.textContent);
+    if (b.hasAttribute('data-file')) download(b.getAttribute('data-file'), b.getAttribute('data-file') === 'schema.sql' ? sql(read()) : rules(read()));
     if (b.id === 'ashare') { var url = root.location.origin + root.location.pathname + '#' + encode(read()); root.history.replaceState(null, '', url); copy(b, url); }
     if (b.hasAttribute('data-ex')) { ideaBox.value = b.getAttribute('data-ex'); build(true); }
   });
+  // فكرة جاءت من الصفحة الرئيسية
+  var from = root.location.hash.match(/^#idea=(.+)$/);
+  if (from) {
+    try { ideaBox.value = decodeURIComponent(from[1]).slice(0, 600); } catch (e) { ideaBox.value = ''; }
+    if (ideaBox.value.trim()) build(true);
+  }
   var shared = decode(root.location.hash);
   if (shared) { fill(shared); build(false); status.textContent = 'هذه معمارية وصلتك برابط. عدّلها كما تشاء.'; }
 })(typeof window !== 'undefined' ? window : globalThis);
