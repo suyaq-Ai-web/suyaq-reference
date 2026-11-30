@@ -15,8 +15,8 @@
   // كلمات تدل على النوع والمجال والمزايا (بعد التطبيع)
   var HINTS = {
     type: [['bot', ['بوت', 'رد الي', 'رد تلقاي', 'شات']], ['app', ['تطبيق', 'ابلكيشن', 'جوال', 'ايفون', 'اندرويد']], ['web', ['موقع', 'صفحه', 'منصه', 'ويب']]],
-    kind: [['game', ['لعبه', 'العاب', 'قيم', 'game']], ['social', ['تواصل اجتماعي', 'دردشه', 'منشورات', 'متابعين', 'مجتمع']], ['listing', ['حراج', 'اعلانات مبوبه', 'عقار', 'سيارات مستعمله', 'للايجار']], ['delivery', ['توصيل', 'مطعم', 'مندوب', 'سائق', 'كابتن', 'وجبات']], ['booking', ['حجز', 'موعد', 'مواعيد', 'غسيل', 'صالون', 'حلاق', 'عياده', 'صيانه', 'تنظيف', 'استشار']],
-      ['store', ['متجر', 'بيع', 'منتج', 'محل', 'سله', 'شراء']], ['content', ['دوره', 'دورات', 'تعليم', 'محتوي', 'مقالات', 'دروس', 'كورس']], ['system', ['اداره', 'نظام', 'موظف', 'مخزون', 'مبيعات', 'محاسب', 'متابعه']]],
+    kind: [['game', ['لعبه', 'العاب', 'قيم', 'game']], ['social', ['تواصل اجتماعي', 'دردشه', 'منشورات', 'متابعين', 'مجتمع']], ['listing', ['حراج', 'اعلانات مبوبه', 'عقار', 'سيارات مستعمله', 'للايجار']], ['delivery', ['توصيل', 'مطعم', 'مندوب', 'سائق', 'كابتن', 'وجبات']], ['booking', ['حجز', 'موعد', 'مواعيد', 'غسيل', 'مغسل', 'صالون', 'حلاق', 'عياده', 'صيانه', 'تنظيف', 'استشار']],
+      ['store', ['متجر', 'بيع', 'منتج', 'محل', 'منصه سله', 'شراء']], ['content', ['دوره', 'دورات', 'تعليم', 'محتوي', 'مقالات', 'دروس', 'كورس']], ['system', ['اداره', 'نظام', 'موظف', 'مخزون', 'مبيعات', 'محاسب', 'متابعه']]],
     feat: {
       payment: ['دفع', 'مدي', 'فيزا', 'ابل باي', 'تمارا', 'تابي', 'فلوس', 'سداد'], whatsapp: ['واتساب', 'واتس'], sms: ['sms', 'رساله نصيه', 'رسائل نصيه'],
       maps: ['خريطه', 'خرايط', 'خرائط', 'موقعه', 'لوكيشن', 'توصيل', 'بالبيت', 'للبيت', 'عند العميل', 'قريب'], notify: ['اشعار', 'تنبيه', 'تذكير'],
@@ -322,7 +322,7 @@
     try {
       var a = JSON.parse(decodeURIComponent(m[1]));
       if (!Array.isArray(a) || !TYPES.hasOwnProperty(a[1]) || !KINDS.hasOwnProperty(a[2]) || !Array.isArray(a[3])) return null;
-      var s = { idea: String(a[0]).slice(0, 600), type: a[1], kind: a[2], features: Object.keys(FEATURES).filter(function (k) { return a[3].indexOf(k) !== -1; }), users: Math.max(0, Math.min(1e7, Number(a[4]) || 0)) };
+      var s = { idea: String(a[0]).slice(0, 1500), type: a[1], kind: a[2], features: Object.keys(FEATURES).filter(function (k) { return a[3].indexOf(k) !== -1; }), users: Math.max(0, Math.min(1e7, Number(a[4]) || 0)) };
       var b = a[5], pick = function (o, k, d) { return o.hasOwnProperty(k) ? k : d; };
       if (b && typeof b === 'object') s.bot = { purpose: pick(PURPOSES, b.purpose, 'support'), dialect: pick(DIALECTS, b.dialect, 'saudi'), name: String(b.name || '').slice(0, 80), format: pick(FORMATS, b.format, 'text') };
       if (BUDGETS.hasOwnProperty(a[6])) s.budget = a[6];
@@ -342,7 +342,7 @@
   var tab = 'prompt';
 
   function read() {
-    return { idea: ideaBox.value.trim().slice(0, 600), type: typeSel.value, kind: kindSel.value, features: checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), users: Number(usersBox.value) || 0, bot: { purpose: $('#bp').value, dialect: $('#bd').value, name: $('#bn').value.trim().slice(0, 80), format: $('#bf').value }, budget: $('#abg').value };
+    return { idea: ideaBox.value.trim().slice(0, 1500), type: typeSel.value, kind: kindSel.value, features: checks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), users: Number(usersBox.value) || 0, bot: { purpose: $('#bp').value, dialect: $('#bd').value, name: $('#bn').value.trim().slice(0, 80), format: $('#bf').value }, budget: $('#abg').value };
   }
   function fill(s) {
     ideaBox.value = s.idea; typeSel.value = s.type; kindSel.value = s.kind;
@@ -373,12 +373,47 @@
     }
     result.hidden = false;
     render();
+    if (auto) ask(); else draw();
   }
   function copy(btn, text) {
     var label = btn.textContent;
     if (!root.navigator.clipboard) return;
     root.navigator.clipboard.writeText(text).then(function () { btn.textContent = 'تم النسخ ✓'; setTimeout(function () { btn.textContent = label; }, 1500); }, function () {});
   }
+  // ---------- «ورّني الشكل» ----------
+  var P = root.SPreview, frame = $('#pframe'), pstat = $('#pstat'), content = null, shownFor = '';
+  function draw() {
+    var s = read(), c = content || P.defaults(s.kind);
+    if ($('#pname').value.trim()) c = Object.assign({}, c, { name: $('#pname').value.trim().slice(0, 30) });
+    frame.srcdoc = P.html(s.kind, s.type, c, $('#pcolor').value);
+    frame.setAttribute('data-kind', s.kind);
+  }
+  // النموذج يكتب الاسم والعناوين والعناصر من الفكرة. إن تعذّر يبقى المحتوى الافتراضي
+  function ask() {
+    var s = read();
+    content = null;
+    draw();
+    if (s.idea.length < 3) return;
+    shownFor = s.idea;
+    pstat.textContent = 'نكتب المحتوى من فكرتك…';
+    root.fetch('/api/design', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idea: s.idea }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (shownFor !== s.idea) return;
+        if (r.content) { content = P.merge(read().kind, r.content); draw(); pstat.textContent = 'هذا شكل أولي من فكرتك. غيّر الاسم أو اللون، أو خذ الكود.'; }
+        else pstat.textContent = r.limit ? 'خلصت معاينات اليوم بالمحتوى المخصص. هذا شكل بمحتوى تجريبي، والكود يعمل.' : 'هذا شكل بمحتوى تجريبي. تقدر تأخذ الكود وتعدّله.';
+      })
+      .catch(function () { pstat.textContent = 'هذا شكل بمحتوى تجريبي. تقدر تأخذ الكود وتعدّله.'; });
+  }
+  $('#pname').addEventListener('input', draw);
+  $('#pcolor').addEventListener('change', draw);
+  $('#pcode').addEventListener('click', function () { download('index.html', frame.srcdoc); });
+  $('#pbolt').addEventListener('click', function () {
+    var s = read(), text = prompt(s) + '\n\n## الواجهة الأولى (ابدأ منها)\n```html\n' + frame.srcdoc + '```';
+    if (root.navigator.clipboard) root.navigator.clipboard.writeText(text).then(function () { pstat.textContent = 'نسخنا أمر البناء مع التصميم. الصقه في الصفحة التي انفتحت واضغط إرسال.'; }, function () {});
+    root.open('https://bolt.new', '_blank', 'noopener');
+  });
+
   function download(name, text) {
     var a = doc.createElement('a');
     a.href = root.URL.createObjectURL(new root.Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }));
@@ -389,7 +424,7 @@
     root.URL.revokeObjectURL(a.href);
   }
   $('#ago').addEventListener('click', function () { build(true); result.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  box.addEventListener('change', function (e) { if (e.target !== ideaBox && !result.hidden) render(); });
+  box.addEventListener('change', function (e) { if (e.target !== ideaBox && !result.hidden) { render(); if (e.target === kindSel) content = null; if (e.target === kindSel || e.target === typeSel) draw(); } });
   usersBox.addEventListener('input', function () { if (!result.hidden) render(); });
   $('#bn').addEventListener('input', function () { if (!result.hidden) render(); });
   ideaBox.addEventListener('input', function () { if (!result.hidden) render(); });
@@ -405,7 +440,7 @@
   // فكرة جاءت من الصفحة الرئيسية
   var from = root.location.hash.match(/^#idea=(.+)$/);
   if (from) {
-    try { ideaBox.value = decodeURIComponent(from[1]).slice(0, 600); } catch (e) { ideaBox.value = ''; }
+    try { ideaBox.value = decodeURIComponent(from[1]).slice(0, 1500); } catch (e) { ideaBox.value = ''; }
     if (ideaBox.value.trim()) build(true);
   }
   var shared = decode(root.location.hash);

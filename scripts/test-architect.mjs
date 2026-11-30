@@ -24,6 +24,7 @@ const ex = [
   ['موقع عقار للإيجار والبيع', 'web', 'listing', []],
   ['أبي تطبيق للقطط', 'app', 'general', []],
   ['تطبيق حجز ملعب', 'app', 'booking', []],
+  ['أبي تطبيق لمغسلة سيارات متنقلة تجي للبيت والدفع بمدى', 'app', 'booking', ['payment']],
 ];
 for (const [idea, type, kind, must] of ex) {
   const d = A.detect(idea);

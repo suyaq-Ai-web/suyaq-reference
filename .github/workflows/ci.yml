@@ -34,3 +34,5 @@ jobs:
         run: node scripts/test-ask.mjs
       - name: معمار سِياق
         run: node scripts/test-architect.mjs
+      - name: معاينة الشكل
+        run: node scripts/test-preview.mjs
