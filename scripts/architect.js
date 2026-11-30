@@ -119,9 +119,9 @@
   }
 
   var INTEGRATIONS = {
-    otp: ['الدخول برمز على الجوال', 'مزود رسائل مثل Unifonic أو تقنيات، يُربط مع Supabase Auth', [['Unifonic', 'https://docs.unifonic.com'], ['تقنيات', 'https://docs.taqnyat.sa']]],
-    payment: ['الدفع (مدى، فيزا، Apple Pay)', 'بوابة دفع محلية. تأكد من المبلغ والحالة من الخادم عبر Webhook', [['Moyasar', 'https://docs.moyasar.com'], ['Tap', 'https://developers.tap.company']]],
-    whatsapp: ['رسائل واتساب', 'WhatsApp Cloud API بقوالب معتمدة، وبموافقة العميل', [['توثيق Meta', 'https://developers.facebook.com/docs/whatsapp/cloud-api']]],
+    otp: ['الدخول برمز على الجوال', 'مزود رسائل مثل Unifonic أو تقنيات، يُربط مع Supabase Auth', [['Unifonic', 'https://docs.unifonic.com'], ['تقنيات', 'https://docs.taqnyat.sa'], ['كود رمز الدخول من سِياق', 'https://suyaq.com/p/otp-login-code-javascript/']]],
+    payment: ['الدفع (مدى، فيزا، Apple Pay)', 'بوابة دفع محلية. تأكد من المبلغ والحالة من الخادم عبر Webhook', [['Moyasar', 'https://docs.moyasar.com'], ['Tap', 'https://developers.tap.company'], ['كود التحقق من الدفعة', 'https://suyaq.com/p/moyasar-verify-payment-javascript/'], ['كود Webhook ميسر', 'https://suyaq.com/p/moyasar-webhook-javascript/'], ['كود Webhook تاب', 'https://suyaq.com/p/tap-webhook-hashstring-javascript/']]],
+    whatsapp: ['رسائل واتساب', 'WhatsApp Cloud API بقوالب معتمدة، وبموافقة العميل', [['توثيق Meta', 'https://developers.facebook.com/docs/whatsapp/cloud-api'], ['كود واتساب من سِياق', 'https://suyaq.com/p/whatsapp-cloud-webhook-javascript/']]],
     sms: ['رسائل SMS', 'مزود رسائل محلي، واسم مرسل مسجّل', [['تقنيات', 'https://docs.taqnyat.sa'], ['Unifonic', 'https://docs.unifonic.com']]],
     maps: ['الخرائط', 'اختيار الموقع وحساب المسافة. قيّد المفتاح بنطاقك أو تطبيقك', [['Google Maps Platform', 'https://developers.google.com/maps/billing-and-pricing/pricing']]],
     notify: ['الإشعارات', 'Firebase Cloud Messaging', [['Firebase', 'https://firebase.google.com/pricing']]],
@@ -137,7 +137,7 @@
   function apisText(spec) {
     var out = ['الخدمات التي تربطها:', ''];
     integrations(spec).forEach(function (x) { out.push('• ' + x.name + ': ' + x.how, '  ' + x.links.map(function (l) { return l[0] + ' ' + l[1]; }).join(' | ')); });
-    if (spec.type === 'bot') out.push('• قناة البوت:', '  Telegram https://core.telegram.org/bots/api | WhatsApp https://developers.facebook.com/docs/whatsapp/cloud-api');
+    if (spec.type === 'bot') out.push('• قناة البوت:', '  Telegram https://core.telegram.org/bots/api | WhatsApp https://developers.facebook.com/docs/whatsapp/cloud-api', '  أكواد جاهزة: https://suyaq.com/p/telegram-bot-webhook-javascript/ | https://suyaq.com/p/whatsapp-cloud-webhook-javascript/');
     if (!integrations(spec).length) out.push('• لا توجد خدمات خارجية مختارة.');
     out.push('', 'نقاط النهاية التي يحتاجها خادمك:', '');
     var E = { booking: ['GET /services', 'GET /slots?service_id&date', 'POST /bookings', 'POST /bookings/:id/cancel'], store: ['GET /products', 'POST /orders', 'GET /orders/:id'], delivery: ['GET /merchants', 'GET /merchants/:id/menu', 'POST /orders', 'POST /orders/:id/status'], content: ['GET /courses', 'POST /enrollments', 'GET /lessons/:id (بعد التحقق من الاشتراك)'], system: ['GET /clients', 'POST /tasks', 'PATCH /tasks/:id'] };

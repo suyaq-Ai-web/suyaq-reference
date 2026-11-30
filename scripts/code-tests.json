@@ -166,5 +166,23 @@
  },
  "flutter-arabic-normalize": {
   "run": "import 'dart:io';\nimport 'dart:convert';\nvoid main() {\n  stdout.encoding = utf8;\n  print(normalizeArabic('أَهْلاً  بالمَدْرسةِ'));\n  print(toWesternDigits('طلب ٢٠٢٦'));\n}"
+ },
+ "moyasar-verify-payment-javascript": {
+  "run": "const http = async () => ({ ok: true, status: 200, json: async () => ({ id: 'pay_12345678', status: 'paid', amount: 1000, currency: 'SAR' }) });\nconsole.log(await verifyMoyasarPayment({ paymentId: 'pay_12345678', amount: 1000, secretKey: 'sk_test_x', http }));\nconsole.log(await verifyMoyasarPayment({ paymentId: 'pay_12345678', amount: 5000, secretKey: 'sk_test_x', http }));"
+ },
+ "moyasar-webhook-javascript": {
+  "run": "const http = async () => ({ ok: true, status: 200, json: async () => ({ id: 'pay_12345678', status: 'paid', amount: 1000, currency: 'SAR' }) });\nconst opts = { sharedSecret: 'my-secret', secretKey: 'sk_test_x', http, findOrder: async () => ({ id: 'order-7', amount: 1000, currency: 'SAR' }), markPaid: async () => {} };\nconsole.log(await handleMoyasarWebhook({ type: 'payment_paid', secret_token: 'my-secret', data: { id: 'pay_12345678' } }, opts));\nconsole.log(await handleMoyasarWebhook({ type: 'payment_paid', secret_token: 'wrong', data: { id: 'pay_12345678' } }, opts));"
+ },
+ "tap-webhook-hashstring-javascript": {
+  "run": "const charge = { id: 'chg_test_1', amount: 1, currency: 'SAR', status: 'CAPTURED', reference: { gateway: 'g1', payment: 'p1' }, transaction: { created: '1698392202943' } };\nconst header = tapHashString(charge, 'sk_test_x');\nconsole.log(isFromTap(charge, header, 'sk_test_x'));\nconsole.log(isFromTap({ ...charge, amount: 100 }, header, 'sk_test_x'));"
+ },
+ "otp-login-code-javascript": {
+  "run": "const sent = [];\nconst otp = createOtp({ store: new Map(), secret: 'long-secret', sendSms: async (p, m) => sent.push(m) });\nconsole.log(await otp.send('+966551234567'));\nconsole.log(await otp.send('+966551234567'));\nconst code = sent[0].match(/\\d{6}/)[0];\nconsole.log((await otp.verify('+966551234567', code === '000000' ? '111111' : '000000')).reason);\nconsole.log(await otp.verify('+966551234567', code));\nconsole.log((await otp.verify('+966551234567', code)).reason);"
+ },
+ "telegram-bot-webhook-javascript": {
+  "run": "const calls = [];\nconst opts = { botToken: 'T', webhookSecret: 's3cret', reply: async (t) => 'وصلتني: ' + t, http: async (u, o) => calls.push(JSON.parse(o.body)) };\nconst req = (secret) => new Request('https://x/tg', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': secret }, body: JSON.stringify({ message: { chat: { id: 5 }, text: 'مرحبا' } }) });\nconsole.log((await handleTelegram(req('s3cret'), opts)).status, calls[0].text);\nconsole.log((await handleTelegram(req('bad'), opts)).status);"
+ },
+ "whatsapp-cloud-webhook-javascript": {
+  "run": "console.log(verifySubscription('https://x/wa?hub.mode=subscribe&hub.verify_token=abc&hub.challenge=42', 'abc'));\nconst raw = JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ id: 'm1', from: '966551234567', type: 'text', text: { body: 'السلام عليكم' } }] } }] }] });\nconst crypto2 = await import('node:crypto');\nconst sig = 'sha256=' + crypto2.createHmac('sha256', 'app-secret').update(raw).digest('hex');\nconsole.log(validSignature(raw, sig, 'app-secret'), validSignature(raw + ' ', sig, 'app-secret'));\nconsole.log(textMessages(JSON.parse(raw)));"
  }
 }
