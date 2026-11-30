@@ -56,18 +56,86 @@
     return words + ' ' + noun;
   }
 
-  // يعيد null إذا لم يكن المدخل مبلغاً، و'range' إذا كان خارج المدى. التقريب على النص نفسه تفادياً لأخطاء الكسور العشرية.
-  function tafqit(input) {
-    var s = latin(input).replace(/[\s,٬]/g, '').replace(/٫/g, '.');
-    var m = s.match(/^(\d*)(?:\.(\d*))?$/);
+  // العملات: [المفرد، المثنى، جمع القلة، المنصوب، مؤنث؟] ثم عدد خانات الكسر (معيار ISO 4217)
+  var RIYAL = ['ريال', 'ريالان', 'ريالات', 'ريالاً', false], DIRHAM = ['درهم', 'درهمان', 'دراهم', 'درهماً', false];
+  var DINAR = ['دينار', 'ديناران', 'دنانير', 'ديناراً', false], FILS = ['فلس', 'فلسان', 'فلوس', 'فلساً', false];
+  var CURRENCIES = {
+    SAR: { name: 'ريال سعودي', d: 2, major: RIYAL, minor: ['هللة', 'هللتان', 'هللات', 'هللة', true] },
+    AED: { name: 'درهم إماراتي', d: 2, major: DIRHAM, minor: FILS },
+    KWD: { name: 'دينار كويتي', d: 3, major: DINAR, minor: FILS },
+    BHD: { name: 'دينار بحريني', d: 3, major: DINAR, minor: FILS },
+    OMR: { name: 'ريال عماني', d: 3, major: RIYAL, minor: ['بيسة', 'بيستان', 'بيسات', 'بيسة', true] },
+    QAR: { name: 'ريال قطري', d: 2, major: RIYAL, minor: DIRHAM },
+    JOD: { name: 'دينار أردني', d: 3, major: DINAR, minor: FILS },
+    EGP: { name: 'جنيه مصري', d: 2, major: ['جنيه', 'جنيهان', 'جنيهات', 'جنيهاً', false], minor: ['قرش', 'قرشان', 'قروش', 'قرشاً', false] }
+  };
+
+  // المبلغ بأصغر وحدة (هللة أو فلس). التقريب على النص نفسه تفادياً لأخطاء الكسور العشرية.
+  function toMinor(input, d) {
+    var m = latin(input).replace(/[\s,٬]/g, '').replace(/٫/g, '.').match(/^(\d*)(?:\.(\d*))?$/);
     if (!m || (!m[1] && !m[2])) return null;
-    var frac = (m[2] || '') + '000';
-    var total = Number(m[1] || 0) * 100 + Number(frac.slice(0, 2)) + (frac.charAt(2) >= '5' ? 1 : 0);
-    if (total >= 1e14) return 'range';
-    var riyals = Math.floor(total / 100), halalas = total % 100, parts = [];
-    if (riyals || !halalas) parts.push(riyals ? withNoun(riyals, 'ريال', 'ريالان', 'ريالات', 'ريالاً', false) : 'صفر ريال');
-    if (halalas) parts.push(withNoun(halalas, 'هللة', 'هللتان', 'هللات', 'هللة', true));
+    var frac = (m[2] || '') + '0000';
+    return Number(m[1] || 0) * Math.pow(10, d) + Number(frac.slice(0, d)) + (frac.charAt(d) >= '5' ? 1 : 0);
+  }
+
+  // يعيد null إذا لم يكن المدخل مبلغاً، و'range' إذا كان خارج المدى
+  function tafqit(input, code) {
+    var c = CURRENCIES[code || 'SAR'], unit = Math.pow(10, c.d);
+    var total = toMinor(input, c.d);
+    if (total === null) return null;
+    if (total >= 1e12 * unit) return 'range';
+    var major = Math.floor(total / unit), minor = total % unit, parts = [];
+    var say = function (n, f) { return withNoun(n, f[0], f[1], f[2], f[3], f[4]); };
+    if (major || !minor) parts.push(major ? say(major, c.major) : 'صفر ' + c.major[0]);
+    if (minor) parts.push(say(minor, c.minor));
     return 'فقط ' + parts.join(' و') + ' لا غير';
+  }
+
+  // طول الآيبان لكل دولة عربية في سجل IBAN
+  var IBANS = {
+    SA: ['السعودية', 24], AE: ['الإمارات', 23], KW: ['الكويت', 30], QA: ['قطر', 29], BH: ['البحرين', 22], OM: ['عُمان', 23],
+    JO: ['الأردن', 30], EG: ['مصر', 29], IQ: ['العراق', 23], LB: ['لبنان', 28], PS: ['فلسطين', 29], TN: ['تونس', 24],
+    LY: ['ليبيا', 25], SD: ['السودان', 18], MR: ['موريتانيا', 27], YE: ['اليمن', 30], SO: ['الصومال', 23], DJ: ['جيبوتي', 27]
+  };
+
+  function mod97(s) {
+    var r = s.slice(4) + s.slice(0, 4), mod = 0;
+    for (var i = 0; i < r.length; i++) {
+      var v = String(parseInt(r.charAt(i), 36));
+      for (var j = 0; j < v.length; j++) mod = (mod * 10 + Number(v.charAt(j))) % 97;
+    }
+    return mod;
+  }
+
+  function ibanAny(input) {
+    var s = latin(input).replace(/[\s-]/g, '').toUpperCase(), c = IBANS[s.slice(0, 2)];
+    if (!c) return { valid: false, value: s, reason: 'يبدأ الآيبان برمز دولة عربية، مثل SA أو AE أو KW' };
+    if (!/^[A-Z]{2}[0-9]{2}[0-9A-Z]*$/.test(s)) return { valid: false, value: s, country: c[0], reason: 'فيه رموز غير مسموحة، أو خانتا التحقق ليستا أرقاماً' };
+    if (s.length !== c[1]) return { valid: false, value: s, country: c[0], reason: 'الطول ' + s.length + ' والمطلوب ' + c[1] };
+    if (s.slice(0, 2) === 'SA' && !/^SA[0-9]{4}/.test(s)) return { valid: false, value: s, country: c[0], reason: 'رمز البنك رقمان' };
+    return mod97(s) === 1 ? { valid: true, value: s, country: c[0] } : { valid: false, value: s, country: c[0], reason: 'خانة التحقق لا تطابق' };
+  }
+
+  // أرقام الجوال في الخليج: [الدولة، مفتاحها، شكل الرقم المحلي، مثال، الوصف]
+  var PHONES = {
+    SA: ['السعودية', '966', /^5[0-9]{8}$/, '0551234567', 'يبدأ بـ 5 وطوله 9 أرقام'],
+    AE: ['الإمارات', '971', /^5[0-9]{8}$/, '0501234567', 'يبدأ بـ 5 وطوله 9 أرقام'],
+    KW: ['الكويت', '965', /^(?:41[0-9]{6}|[569][0-9]{7})$/, '51234567', '8 أرقام تبدأ بـ 41 أو 5 أو 6 أو 9'],
+    QA: ['قطر', '974', /^[3567][0-9]{7}$/, '33123456', '8 أرقام تبدأ بـ 3 أو 5 أو 6 أو 7'],
+    BH: ['البحرين', '973', /^(?:3[0-9]|6[3-7])[0-9]{6}$/, '36123456', '8 أرقام تبدأ بـ 3 أو من 63 إلى 67'],
+    OM: ['عُمان', '968', /^(?:7[126789]|9[0-9])[0-9]{6}$/, '92123456', '8 أرقام تبدأ بـ 7 أو 9']
+  };
+
+  // code هو الدولة المختارة، ويغلبه مفتاح الدولة إن كُتب مع + أو 00
+  function phoneAny(input, code) {
+    var raw = latin(input).replace(/[^0-9+]/g, '');
+    var intl = /^(?:\+|00)/.test(raw);
+    var d = raw.replace(/\+/g, '').replace(/^0+/, '');
+    if (intl) code = Object.keys(PHONES).filter(function (k) { return d.indexOf(PHONES[k][1]) === 0; })[0];
+    var c = PHONES[code];
+    if (!c) return null;
+    if (d.indexOf(c[1]) === 0) d = d.slice(c[1].length).replace(/^0+/, '');
+    return c[2].test(d) ? { value: '+' + c[1] + d, country: c[0] } : null;
   }
 
   function iban(input) {
@@ -175,16 +243,16 @@
     return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { dateStyle: 'full', timeZone: 'UTC' }).format(date);
   }
 
-  // ضريبة القيمة المضافة 15٪ بالهللات. mode: 'add' تضاف على المبلغ، 'incl' المبلغ شاملها
-  function vat(input, mode) {
-    var m = latin(input).replace(/[\s,٬]/g, '').replace(/٫/g, '.').match(/^(\d*)(?:\.(\d*))?$/);
-    if (!m || (!m[1] && !m[2])) return null;
-    var frac = (m[2] || '') + '000';
-    var h = Number(m[1] || 0) * 100 + Number(frac.slice(0, 2)) + (frac.charAt(2) >= '5' ? 1 : 0);
-    if (h >= 1e14) return null;
-    var net = mode === 'incl' ? Math.floor((h * 200 + 115) / 230) : h;
-    var tax = mode === 'incl' ? h - net : Math.floor((h * 15 + 50) / 100);
-    var f = function (x) { return (x / 100).toFixed(2); };
+  // ضريبة القيمة المضافة بأصغر وحدة. mode: 'add' تضاف على المبلغ، 'incl' المبلغ شاملها. الافتراضي 15٪ وخانتان
+  function vat(input, mode, rate, d) {
+    if (rate === undefined) rate = 15;
+    if (d === undefined) d = 2;
+    var h = toMinor(input, d);
+    if (h === null || h >= 1e12 * Math.pow(10, d) || !(rate >= 0 && rate <= 100)) return null;
+    var H = BigInt(h), r = BigInt(Math.round(rate * 100)), full = BigInt(10000) + r, two = BigInt(2);
+    var net = mode === 'incl' ? Number((H * BigInt(20000) + full) / (two * full)) : h;
+    var tax = mode === 'incl' ? h - net : Number((H * r + BigInt(5000)) / BigInt(10000));
+    var f = function (x) { return (x / Math.pow(10, d)).toFixed(d); };
     return { net: f(net), vat: f(tax), total: f(net + tax) };
   }
 
@@ -210,23 +278,29 @@
 
   function wireVat(box) {
     var inp = box.querySelector('[name="amount"]'), out = box.querySelector('output'), res = box.querySelector('.res');
-    var cur = null;
+    var country = box.querySelector('[name="country"]'), rateBox = box.querySelector('[name="rate"]');
+    var cur = null, rate = 15;
     function run() {
       var mode = box.querySelector('[name="mode"]:checked').value;
-      cur = inp.value.trim() ? vat(inp.value, mode) : null;
+      var parts = country.value.split(':'), custom = parts[0] === '';
+      rateBox.parentNode.hidden = !custom;
+      rate = custom ? Number(latin(rateBox.value).replace(/٫/g, '.').replace(/[%٪\s]/g, '') || NaN) : Number(parts[0]);
+      var code = parts[1] || '', d = code ? CURRENCIES[code].d : 2;
+      cur = inp.value.trim() ? vat(inp.value, mode, rate, d) : null;
       res.hidden = !cur;
       out.className = inp.value.trim() && !cur ? 'no' : '';
-      out.textContent = inp.value.trim() && !cur ? 'اكتب مبلغاً بالأرقام، مثل 100' : '';
+      out.textContent = inp.value.trim() && !cur ? (rate >= 0 && rate <= 100 ? 'اكتب مبلغاً بالأرقام، مثل 100' : 'اكتب نسبة الضريبة من 0 إلى 100') : '';
+      box.querySelector('[data-k="label"]').textContent = rate >= 0 ? 'الضريبة ' + rate + '%' : 'الضريبة';
       out.hidden = !out.textContent;
       if (!cur) return;
       res.querySelector('[data-k="net"]').textContent = cur.net;
       res.querySelector('[data-k="vat"]').textContent = cur.vat;
       res.querySelector('[data-k="total"]').textContent = cur.total;
-      res.querySelector('[data-k="words"]').textContent = tafqit(cur.total) || '';
+      res.querySelector('[data-k="words"]').textContent = code ? tafqit(cur.total, code) || '' : '';
     }
     box.addEventListener('input', run);
     box.addEventListener('change', run);
-    copyBtn(box.querySelector('[data-copy]'), function () { return 'المبلغ قبل الضريبة: ' + cur.net + '\nالضريبة 15٪: ' + cur.vat + '\nالإجمالي: ' + cur.total; });
+    copyBtn(box.querySelector('[data-copy]'), function () { return 'المبلغ قبل الضريبة: ' + cur.net + '\nالضريبة ' + rate + '٪: ' + cur.vat + '\nالإجمالي: ' + cur.total; });
     run();
   }
 
@@ -259,7 +333,7 @@
     run();
   }
 
-  var api = { vat: vat, waLink: waLink, normalize: normalize, hijri: hijri, latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
+  var api = { vat: vat, ibanAny: ibanAny, phoneAny: phoneAny, IBANS: IBANS, PHONES: PHONES, CURRENCIES: CURRENCIES, waLink: waLink, normalize: normalize, hijri: hijri, latin: latin, tafqit: tafqit, iban: iban, phone: phone, saudiId: saudiId, zatca: zatca };
   root.SLive = api;
 
   // ربط الصفحة: <div class="lt" data-tool="...">
@@ -268,12 +342,13 @@
   if (box.getAttribute('data-tool') === 'zatca') { wireZatca(box); return; }
   if (box.getAttribute('data-tool') === 'vat') { wireVat(box); return; }
   if (box.getAttribute('data-tool') === 'wa') { wireWa(box); return; }
-  var inp = box.querySelector('input,textarea'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
+  var pick = box.querySelector('select');
+    var inp = box.querySelector('input,textarea'), out = box.querySelector('output'), copy = box.querySelector('[data-copy]');
   var kind = box.getAttribute('data-tool');
   var show = {
-    tafqit: function (v) { var r = tafqit(v); return r === null ? [false, 'اكتب مبلغاً بالأرقام، مثل 1250.50'] : r === 'range' ? [false, 'المبلغ أكبر من المدى المدعوم (أقل من ألف مليار)'] : [true, r, r]; },
-    iban: function (v) { var ok = iban(v); var s = latin(v).replace(/[\s-]/g, '').toUpperCase(); return ok ? [true, '✓ صيغة الآيبان السعودي صحيحة', s] : [false, '✗ غير صحيح' + (s.slice(0, 2) !== 'SA' ? ': لا يبدأ بـ SA' : s.length !== 24 ? ': الطول ' + s.length + ' والمطلوب 24' : ': خانة التحقق لا تطابق')]; },
-    phone: function (v) { var r = phone(v); return r ? [true, r, r] : [false, '✗ ليس رقم جوال سعودياً (يبدأ بـ 5 وبعده 8 أرقام)']; },
+    tafqit: function (v) { var r = tafqit(v, pick.value); return r === null ? [false, 'اكتب مبلغاً بالأرقام، مثل 1250.50'] : r === 'range' ? [false, 'المبلغ أكبر من المدى المدعوم (أقل من ألف مليار)'] : [true, r, r]; },
+    iban: function (v) { var r = ibanAny(v); return r.valid ? [true, '✓ صيغة الآيبان صحيحة (' + r.country + ')', r.value] : [false, '✗ غير صحيح' + (r.country ? ' (' + r.country + ')' : '') + ': ' + r.reason]; },
+    phone: function (v) { var r = phoneAny(v, pick.value), c = PHONES[pick.value]; return r ? [true, r.value + ' — ' + r.country, r.value] : [false, '✗ ليس رقم جوال صحيحاً. في ' + c[0] + ': ' + c[4]]; },
     normalize: function (v) { var r = normalize(v); return [true, r, r]; },
     hijri: function (v) { var r = hijri(v); return r ? [true, r, r] : [false, 'اختر تاريخاً']; },
     saudiId: function (v) { var r = saudiId(v); return r.valid ? [true, '✓ الصيغة صحيحة (' + r.type + ')'] : [false, '✗ الصيغة غير صحيحة']; }
@@ -289,6 +364,7 @@
   }
   if (kind === 'hijri' && !inp.value) inp.value = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   inp.addEventListener('input', run);
+  if (pick) pick.addEventListener('change', function () { if (kind === 'phone') inp.placeholder = PHONES[pick.value][3]; run(); });
   if (copy) copy.addEventListener('click', function () {
     var done = function () { copy.textContent = 'تم النسخ ✓'; setTimeout(function () { copy.textContent = 'نسخ الناتج'; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, function () { copy.textContent = 'حدّد النص وانسخه'; });
