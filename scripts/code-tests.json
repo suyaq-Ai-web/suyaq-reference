@@ -184,5 +184,11 @@
  },
  "whatsapp-cloud-webhook-javascript": {
   "run": "console.log(verifySubscription('https://x/wa?hub.mode=subscribe&hub.verify_token=abc&hub.challenge=42', 'abc'));\nconst raw = JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ id: 'm1', from: '966551234567', type: 'text', text: { body: 'السلام عليكم' } }] } }] }] });\nconst crypto2 = await import('node:crypto');\nconst sig = 'sha256=' + crypto2.createHmac('sha256', 'app-secret').update(raw).digest('hex');\nconsole.log(validSignature(raw, sig, 'app-secret'), validSignature(raw + ' ', sig, 'app-secret'));\nconsole.log(textMessages(JSON.parse(raw)));"
+ },
+ "salla-webhook-javascript": {
+  "run": "import crypto2 from 'node:crypto';\nconst raw = JSON.stringify({ event: 'order.created', merchant: 123, data: { id: 7 } });\nconst good = { 'x-salla-signature': crypto2.createHmac('sha256', 'salla-secret').update(raw).digest('hex') };\nconst opts = { secret: 'salla-secret', onEvent: async (e, m, d) => console.log(e, m, d.id) };\nconsole.log(await handleSallaWebhook(raw, good, opts));\nconsole.log(await handleSallaWebhook(raw + ' ', good, opts));"
+ },
+ "zid-webhook-javascript": {
+  "run": "const opts = { username: 'zid', password: 'long-pass', onEvent: async (p) => console.log('وصل', p.id) };\nconst req = (auth) => new Request('https://x/zid', { method: 'POST', headers: { authorization: auth }, body: JSON.stringify({ id: 9 }) });\nconsole.log((await handleZidWebhook(req('Basic ' + Buffer.from('zid:long-pass').toString('base64')), opts)).status);\nconsole.log((await handleZidWebhook(req('Basic nope'), opts)).status);"
  }
 }

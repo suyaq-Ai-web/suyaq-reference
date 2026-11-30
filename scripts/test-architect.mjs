@@ -55,6 +55,16 @@ for (const type of Object.keys(A.TYPES)) {
     }
   }
 }
+// مولّد البوت: كل صيغة JSON صالحة وفيها التعليمات
+const base = { idea: 'عيادة أسنان', type: 'bot', kind: 'booking', features: ['ai'], users: 100 };
+for (const purpose of Object.keys(A.PURPOSES)) for (const dialect of Object.keys(A.DIALECTS)) for (const format of Object.keys(A.FORMATS)) {
+  const out = A.botOutput(base, { purpose, dialect, format, name: 'عيادة "النور"' });
+  if (/undefined|\[object/.test(out)) bad.push('بوت معطوب: ' + purpose + dialect + format);
+  if (format !== 'text') { try { if (!JSON.stringify(JSON.parse(out)).includes('<معلومات>')) bad.push('بلا تعليمات: ' + format); } catch { bad.push('JSON غير صالح: ' + format); } }
+  const spec = { ...base, bot: { purpose, dialect, name: 'ن', format }, budget: 'zero' };
+  eq('رابط البوت', plain(A.decode('#' + A.encode(spec))), spec);
+}
+for (const b of Object.keys(A.BUDGETS)) for (const type of Object.keys(A.TYPES)) if (/undefined|NaN/.test(A.alternatives({ ...base, type }, b))) bad.push('بدائل معطوبة: ' + b + type);
 eq('رابط تالف', A.decode('#p=%7Bbad'), null);
 eq('نوع غير معروف', A.decode('#p=' + encodeURIComponent('["x","__proto__","store",[],1]')), null);
 
