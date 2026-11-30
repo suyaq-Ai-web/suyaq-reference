@@ -6,7 +6,7 @@
   };
 
   var TYPES = { web: 'موقع', app: 'تطبيق جوال', bot: 'بوت' };
-  var KINDS = { booking: 'حجز خدمات ومواعيد', store: 'متجر إلكتروني', delivery: 'طلبات وتوصيل', content: 'محتوى ودورات', system: 'نظام إدارة' };
+  var KINDS = { booking: 'حجز خدمات ومواعيد', store: 'متجر إلكتروني', delivery: 'طلبات وتوصيل', content: 'محتوى ودورات', system: 'نظام إدارة', game: 'لعبة', social: 'تواصل ومجتمع', listing: 'إعلانات وعقار', general: 'عام (غير ذلك)' };
   var FEATURES = {
     otp: 'دخول برقم الجوال', payment: 'دفع إلكتروني (مدى وغيرها)', whatsapp: 'رسائل واتساب', sms: 'رسائل SMS', maps: 'خرائط ومواقع',
     notify: 'إشعارات', admin: 'لوحة تحكم', reviews: 'تقييمات', subs: 'اشتراكات', ai: 'مساعد ذكاء اصطناعي'
@@ -15,7 +15,7 @@
   // كلمات تدل على النوع والمجال والمزايا (بعد التطبيع)
   var HINTS = {
     type: [['bot', ['بوت', 'رد الي', 'رد تلقاي', 'شات']], ['app', ['تطبيق', 'ابلكيشن', 'جوال', 'ايفون', 'اندرويد']], ['web', ['موقع', 'صفحه', 'منصه', 'ويب']]],
-    kind: [['delivery', ['توصيل', 'مطعم', 'مندوب', 'سائق', 'كابتن', 'وجبات']], ['booking', ['حجز', 'موعد', 'مواعيد', 'غسيل', 'صالون', 'حلاق', 'عياده', 'صيانه', 'تنظيف', 'استشار']],
+    kind: [['game', ['لعبه', 'العاب', 'قيم', 'game']], ['social', ['تواصل اجتماعي', 'دردشه', 'منشورات', 'متابعين', 'مجتمع']], ['listing', ['حراج', 'اعلانات مبوبه', 'عقار', 'سيارات مستعمله', 'للايجار']], ['delivery', ['توصيل', 'مطعم', 'مندوب', 'سائق', 'كابتن', 'وجبات']], ['booking', ['حجز', 'موعد', 'مواعيد', 'غسيل', 'صالون', 'حلاق', 'عياده', 'صيانه', 'تنظيف', 'استشار']],
       ['store', ['متجر', 'بيع', 'منتج', 'محل', 'سله', 'شراء']], ['content', ['دوره', 'دورات', 'تعليم', 'محتوي', 'مقالات', 'دروس', 'كورس']], ['system', ['اداره', 'نظام', 'موظف', 'مخزون', 'مبيعات', 'محاسب', 'متابعه']]],
     feat: {
       payment: ['دفع', 'مدي', 'فيزا', 'ابل باي', 'تمارا', 'تابي', 'فلوس', 'سداد'], whatsapp: ['واتساب', 'واتس'], sms: ['sms', 'رساله نصيه', 'رسائل نصيه'],
@@ -29,10 +29,10 @@
     var t = norm(idea);
     var has = function (list) { return list.some(function (w) { return t.indexOf(norm(w)) !== -1; }); };
     var first = function (rows, fallback) { for (var i = 0; i < rows.length; i++) if (has(rows[i][1])) return rows[i][0]; return fallback; };
-    var type = first(HINTS.type, 'app'), kind = first(HINTS.kind, 'booking');
+    var type = first(HINTS.type, 'app'), kind = first(HINTS.kind, 'general');
     var features = Object.keys(HINTS.feat).filter(function (k) { return has(HINTS.feat[k]); });
     var add = function (k) { if (features.indexOf(k) === -1) features.push(k); };
-    if (type !== 'bot') { add('otp'); add('admin'); }
+    if (type !== 'bot' && kind !== 'game') { add('otp'); add('admin'); }
     if (type === 'bot') add('ai');
     return { type: type, kind: kind, features: Object.keys(FEATURES).filter(function (k) { return features.indexOf(k) !== -1; }) };
   }
@@ -75,6 +75,26 @@
       add('clients', [ID, 'name text not null', 'phone text', 'notes text', AT], 'server');
       add('tasks', [ID, 'client_id uuid references clients(id)', 'assigned_to uuid references profiles(id)', 'title text not null', STATUS(['open', 'in_progress', 'done']), 'due_date date', AT], 'server');
     }
+    if (spec.kind === 'game') {
+      add('player_progress', [ID, USER, 'level integer not null default 1', 'coins integer not null default 0 check (coins >= 0)', 'updated_at timestamptz not null default now()'], 'own');
+      add('scores', [ID, USER, 'score integer not null check (score >= 0)', 'level integer not null default 1', AT], 'own');
+      add('game_items', [ID, 'name text not null', 'price_coins integer not null default 0 check (price_coins >= 0)'], 'public');
+      add('inventory', [ID, USER, 'item_id uuid not null references game_items(id)', AT], 'own');
+    }
+    if (spec.kind === 'social') {
+      add('posts', [ID, USER, 'body text not null', 'image_url text', AT], 'public');
+      add('comments', [ID, USER, 'post_id uuid not null references posts(id) on delete cascade', 'body text not null', AT], 'public');
+      add('likes', [ID, USER, 'post_id uuid not null references posts(id) on delete cascade', AT], 'own');
+      add('follows', [ID, USER, 'followed_id uuid not null references profiles(id) on delete cascade', AT], 'own');
+      add('reports', [ID, USER, 'post_id uuid references posts(id)', 'reason text not null', AT], 'server');
+    }
+    if (spec.kind === 'listing') {
+      add('listings', [ID, USER, 'title text not null', 'description text', MONEY('price_halalas'), 'city text', STATUS(['pending', 'published', 'sold', 'hidden']), AT], 'own');
+      add('listing_images', [ID, 'listing_id uuid not null references listings(id) on delete cascade', 'url text not null'], 'public');
+      add('favorites', [ID, USER, 'listing_id uuid not null references listings(id) on delete cascade', AT], 'own');
+      add('reports', [ID, USER, 'listing_id uuid references listings(id)', 'reason text not null', AT], 'server');
+    }
+    if (spec.kind === 'general') add('records', [ID, USER, 'title text not null', 'details text', STATUS(['open', 'done']), AT], 'own');
     if (f('payment')) add('payments', [ID, USER, 'reference_id uuid not null', 'provider text not null', 'provider_payment_id text unique', MONEY('amount_halalas'), STATUS(['initiated', 'paid', 'failed', 'refunded']), AT], 'own');
     if (f('maps')) add('addresses', [ID, USER, 'label text', 'lat double precision not null', 'lng double precision not null', 'details text'], 'own');
     if (f('reviews')) add('reviews', [ID, USER, 'reference_id uuid not null', 'rating integer not null check (rating between 1 and 5)', 'comment text', AT], 'own');
@@ -109,10 +129,11 @@
   // ---------- التقنيات ----------
   function stack(spec) {
     var s = [];
-    if (spec.type === 'app') s.push('Flutter (آيفون وأندرويد من كود واحد)');
+    if (spec.kind === 'game' && spec.type !== 'bot') s.push(spec.type === 'web' ? 'HTML5 Canvas أو Phaser (لعبة في المتصفح)' : 'Flutter مع Flame للألعاب ثنائية الأبعاد، أو Unity للألعاب ثلاثية الأبعاد');
+    else if (spec.type === 'app') s.push('Flutter (آيفون وأندرويد من كود واحد)');
     else if (spec.type === 'web') s.push(spec.kind === 'store' || spec.kind === 'content' ? 'Next.js + Tailwind CSS (يهمك ظهور الصفحات في قوقل)' : 'React + Vite + Tailwind CSS');
     else s.push('Cloudflare Workers (يستقبل Webhook من واتساب أو تيليجرام)');
-    s.push('Supabase: قاعدة بيانات PostgreSQL وتسجيل دخول وتخزين');
+    s.push(spec.kind === 'game' ? 'احفظ التقدم على الجهاز أولاً، وأضف Supabase حين تحتاج متصدرين أو حسابات' : 'Supabase: قاعدة بيانات PostgreSQL وتسجيل دخول وتخزين');
     if (spec.type === 'web') s.push('الاستضافة: Cloudflare Pages أو Vercel');
     s.push('الخادم: Supabase Edge Functions أو Cloudflare Workers لكل ما يحتاج مفتاحاً سرياً');
     return s;
@@ -140,7 +161,7 @@
     if (spec.type === 'bot') out.push('• قناة البوت:', '  Telegram https://core.telegram.org/bots/api | WhatsApp https://developers.facebook.com/docs/whatsapp/cloud-api', '  بوت يرد من معلوماتك: https://suyaq.com/p/bot-from-files-whatsapp-telegram-javascript/', '  أكواد جاهزة: https://suyaq.com/p/telegram-bot-webhook-javascript/ | https://suyaq.com/p/whatsapp-cloud-webhook-javascript/');
     if (!integrations(spec).length) out.push('• لا توجد خدمات خارجية مختارة.');
     out.push('', 'نقاط النهاية التي يحتاجها خادمك:', '');
-    var E = { booking: ['GET /services', 'GET /slots?service_id&date', 'POST /bookings', 'POST /bookings/:id/cancel'], store: ['GET /products', 'POST /orders', 'GET /orders/:id'], delivery: ['GET /merchants', 'GET /merchants/:id/menu', 'POST /orders', 'POST /orders/:id/status'], content: ['GET /courses', 'POST /enrollments', 'GET /lessons/:id (بعد التحقق من الاشتراك)'], system: ['GET /clients', 'POST /tasks', 'PATCH /tasks/:id'] };
+    var E = { booking: ['GET /services', 'GET /slots?service_id&date', 'POST /bookings', 'POST /bookings/:id/cancel'], store: ['GET /products', 'POST /orders', 'GET /orders/:id'], delivery: ['GET /merchants', 'GET /merchants/:id/menu', 'POST /orders', 'POST /orders/:id/status'], content: ['GET /courses', 'POST /enrollments', 'GET /lessons/:id (بعد التحقق من الاشتراك)'], system: ['GET /clients', 'POST /tasks', 'PATCH /tasks/:id'], game: ['GET /leaderboard', 'POST /scores (تحقق من النتيجة في الخادم)', 'POST /items/:id/buy'], social: ['GET /feed', 'POST /posts', 'POST /posts/:id/like', 'POST /reports'], listing: ['GET /listings?city&q', 'POST /listings', 'POST /favorites'], general: ['GET /records', 'POST /records', 'PATCH /records/:id'] };
     E[spec.kind].forEach(function (e) { out.push(e); });
     if (spec.features.indexOf('payment') !== -1) out.push('POST /payments/start', 'POST /webhooks/payment (تحقق من التوقيع ثم حدّث الحالة)');
     if (spec.type === 'bot' || spec.features.indexOf('ai') !== -1) out.push('POST /webhooks/chat', 'POST /assistant/reply');
@@ -175,11 +196,15 @@
     store: ['يتصفح العميل المنتجات ويضيف إلى السلة.', 'يدخل العنوان ويؤكد الطلب.', 'تتابع الإدارة الطلب حتى التسليم.'],
     delivery: ['يختار العميل المتجر والأصناف.', 'يستلم المتجر الطلب ثم يسنده لمندوب.', 'يتابع العميل حالة الطلب حتى الاستلام.'],
     content: ['يتصفح الزائر الدورات.', 'يشترك فتفتح له الدروس.', 'يُحفظ تقدمه في كل دورة.'],
+    game: ['يفتح اللاعب اللعبة ويبدأ دون تسجيل.', 'يلعب مرحلة ويرى نتيجته.', 'يُحفظ تقدمه ويعود للمرحلة التالية.'],
+    social: ['ينشئ المستخدم حساباً وملفاً.', 'ينشر ويتابع غيره.', 'يتفاعل، ويبلّغ عن المسيء.'],
+    listing: ['يضيف المعلن إعلانه بالصور والسعر والمدينة.', 'يبحث الزائر ويفلتر.', 'يتواصل مع المعلن.'],
+    general: ['يدخل المستخدم ويضيف ما يخصه.', 'يتابع حالته.', 'تُنهى العملية ويصله إشعار.'],
     system: ['يضيف الموظف العميل والمهمة.', 'يتابع المدير الحالة والمواعيد.', 'تُغلق المهمة مع ملاحظة.']
   };
 
   function prd(spec) {
-    var out = ['# وثيقة المتطلبات', '', '## الفكرة', idea(spec), '', '## المنتج', TYPES[spec.type] + ' — ' + KINDS[spec.kind], '', '## المستخدمون', '- العميل.', spec.kind === 'delivery' ? '- المتجر والمندوب.' : spec.kind === 'booking' ? '- مقدم الخدمة.' : '- الموظف.', '- المدير.', '', '## رحلة الاستخدام الأساسية'];
+    var out = ['# وثيقة المتطلبات', '', '## الفكرة', idea(spec), '', '## المنتج', TYPES[spec.type] + ' — ' + KINDS[spec.kind], '', '## المستخدمون', '- العميل.', { delivery: '- المتجر والمندوب.', booking: '- مقدم الخدمة.', game: '- اللاعب هو المستخدم، بلا موظفين.', social: '- مشرف المحتوى.', listing: '- المعلن ومشرف الإعلانات.' }[spec.kind] || '- الموظف.', '- المدير.', '', '## رحلة الاستخدام الأساسية'];
     FLOWS[spec.kind].forEach(function (x, i) { out.push((i + 1) + '. ' + x); });
     out.push('', '## المزايا'); spec.features.forEach(function (k) { out.push('- ' + FEATURES[k]); });
     out.push('', '## الجداول'); tables(spec).forEach(function (t) { out.push('- ' + t[0]); });
@@ -343,7 +368,7 @@
       typeSel.value = d.type; kindSel.value = d.kind;
       $('#bp').value = d.kind === 'booking' ? 'booking' : d.kind === 'store' ? 'sales' : 'support';
       checks.forEach(function (c) { c.checked = d.features.indexOf(c.value) !== -1; });
-      status.textContent = 'فهمنا: ' + TYPES[d.type] + ' — ' + KINDS[d.kind] + '. عدّل الاختيارات إن احتجت، والنتيجة تتغير فوراً.';
+      status.textContent = d.kind === 'general' ? 'ما عرفنا مجال فكرتك بالضبط، فجعلناه «عاماً». اختر الأقرب من خانة المجال، والنتيجة تتغير فوراً.' : 'فهمنا: ' + TYPES[d.type] + ' — ' + KINDS[d.kind] + '. إن كان غير صحيح غيّره من خانة المجال، والنتيجة تتغير فوراً.';
     }
     result.hidden = false;
     render();
