@@ -30,3 +30,5 @@ jobs:
         run: node scripts/test-mask.mjs
       - name: بوت المتجر
         run: node scripts/test-store-bot.mjs
+      - name: اسأل سِياق
+        run: node scripts/test-ask.mjs

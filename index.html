@@ -302,6 +302,7 @@ body.lock .foot{display:none}
 <script src="data.js"></script>
 <script src="/stats.js"></script>
 <script src="/v.js" defer></script>
+<script src="/ask.js" defer></script>
 <script>
 (function(){var c=document.getElementById('chips'),p=document.getElementById('cprev'),n=document.getElementById('cnext');if(!c)return;var upd=function(){var x=Math.abs(c.scrollLeft),max=c.scrollWidth-c.clientWidth;p.hidden=x<4;n.hidden=max<4||x>max-4};var go=function(d){c.scrollBy({left:d*Math.max(160,c.clientWidth*0.7),behavior:'smooth'})};n.onclick=function(){go(-1)};p.onclick=function(){go(1)};c.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(function(){setTimeout(upd,50)}).observe(c,{childList:true});if(window.ResizeObserver)new ResizeObserver(upd).observe(c);setTimeout(upd,300)})();
 (function(){var f=document.getElementById('feat'),p=document.getElementById('fprev'),n=document.getElementById('fnext');if(!f)return;var upd=function(){var x=Math.abs(f.scrollLeft),max=f.scrollWidth-f.clientWidth;p.hidden=x<4;n.hidden=x>max-4};var go=function(d){f.scrollBy({left:d*Math.max(200,f.clientWidth*0.8),behavior:'smooth'})};n.onclick=function(){go(-1)};p.onclick=function(){go(1)};f.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();setTimeout(upd,400)})();
