@@ -90,10 +90,11 @@ DATA.forEach((d) => (byCat[d.cat] ||= []).push(d));
 const catNames = Object.keys(byCat);
 
 let app = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/^\uFEFF/, '');
-const homeTitle = `${NAME} — ${TAGLINE}`;
+const homeTitle = `${NAME} | أنشئ موقعك أو تطبيقك مجاناً بالذكاء الاصطناعي وشوف شكله`;
 const nPrompts = DATA.filter((d) => d.type === 'prompt').length;
-const homeDesc = `${nPrompts} برومبتاً و${DATA.length - nPrompts} كوداً بالعربية، جاهزة للنسخ والتجربة: مراجعة كود، تلخيص، لهجات، SQL، معالجة النص العربي وأكثر. مجاناً ومفتوح المصدر.`;
+const homeDesc = `أنشئ موقعك أو تطبيقك مجاناً وشوف كيف شكله. ومعه ${nPrompts} برومبتاً و${DATA.length - nPrompts} كوداً بالعربية، وأدوات مجانية لإطلاق تطبيقك.`;
 const homeLd = [
+{ '@context': 'https://schema.org', '@type': 'Organization', name: NAME, alternateName: ['سياق', 'Suyaq', 'Siyaq'], url: SITE + '/', logo: SITE + '/icon-512.png', sameAs: [REPO] },
 { '@context': 'https://schema.org', '@type': 'WebSite', author: ORG, name: NAME, alternateName: ['Suyaq', 'Siyaq', 'سياق', 'سياق AI', 'سياق للذكاء الاصطناعي'], url: SITE + '/', inLanguage: 'ar', description: homeDesc, publisher: ORG },
 { '@context': 'https://schema.org', '@type': 'CollectionPage', name: homeTitle, url: SITE + '/', inLanguage: 'ar', hasPart: DATA.slice(0, 20).map((d) => ({ '@type': 'CreativeWork', name: d.title, url: SITE + d.url })) },
 ];
