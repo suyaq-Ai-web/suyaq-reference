@@ -40,7 +40,12 @@
       else if (count === 2) parts.push(s[2]);
       else {
         var tail = count % 100;
-        parts.push(numberWords(count) + ' ' + (tail >= 3 && tail <= 10 ? s[3] : tail >= 11 ? s[4] : s[1]));
+        // 101 ألف = «مئة ألف وألف»، و102 = «مئة ألف وألفان»
+        var split = count > 100 && (tail === 1 || tail === 2);
+        var words = numberWords(split ? count - tail : count);
+        // المئتان تفقد النون قبل المعدود: «مئتا ألف»
+        if (words.slice(-5) === 'مئتان') words = words.slice(0, -1);
+        parts.push(words + ' ' + (split ? s[1] + ' و' + (tail === 1 ? s[1] : s[2]) : tail >= 3 && tail <= 10 ? s[3] : tail >= 11 ? s[4] : s[1]));
       }
     });
     if (n) parts.push(under1000(n));

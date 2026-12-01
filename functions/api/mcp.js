@@ -15,7 +15,8 @@ async function asset(env, url, path) {
   return r.ok ? r.json() : null;
 }
 
-async function call(env, url, name, args = {}) {
+async function call(env, url, name, input) {
+  const args = input && typeof input === 'object' ? input : {};
   if (name === 'search_suyaq') {
     const terms = norm(args.query).split(/\s+/).filter(Boolean).slice(0, 10);
     const all = await asset(env, url, '/api/v1/search.json');
@@ -51,7 +52,8 @@ export async function onRequestPost({ request, env }) {
   let req;
   try { req = JSON.parse((await request.text()).slice(0, 20000)); } catch { return send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
   if (!req || Array.isArray(req) || typeof req.method !== 'string') return send({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid request' } }, 400);
-  const { id, method, params = {} } = req;
+  const { id, method } = req;
+  const params = req.params && typeof req.params === 'object' ? req.params : {};
   if (id === undefined) return new Response(null, { status: 202, headers: HEAD }); // إشعار
   const ok = (result) => send({ jsonrpc: '2.0', id, result });
   if (method === 'initialize') return ok({ protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'suyaq', version: '1.0.0' } });

@@ -4,8 +4,8 @@
   "description": "برومبتات وأكواد عربية جاهزة للـ API",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#4ade80",
+  "background_color": "#0F1714",
+  "theme_color": "#0F1714",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -36,3 +36,5 @@ jobs:
         run: node scripts/test-architect.mjs
       - name: معاينة الشكل
         run: node scripts/test-preview.mjs
+      - name: عدّة الإطلاق
+        run: node scripts/test-launch.mjs
