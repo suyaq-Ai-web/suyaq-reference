@@ -14,7 +14,7 @@ if (box) {
   const RUN = {
     keyboard: (s) => fixKeyboard(s, { to: pick('to') || 'auto' }),
     franco: (s) => francoToArabic(s),
-    pdf: (s) => fixPdfText(s, { reverse: pick('rev') === 'on' ? true : pick('rev') === 'off' ? false : 'auto' }),
+    pdf: (s) => fixPdfText(s, { reverse: pick('rev') === 'on' ? true : pick('rev') === 'off' ? false : 'auto', unify: $('#unify') ? $('#unify').checked : true }),
     punctuation: (s) => fixPunctuation(s, { quotes: $('#quotes') ? $('#quotes').checked : true }),
   };
 

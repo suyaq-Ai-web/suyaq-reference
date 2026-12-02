@@ -40,3 +40,5 @@ jobs:
         run: node scripts/test-launch.mjs
       - name: أدوات النص (suyaq-arabic)
         run: node scripts/test-arabic-tools.mjs
+      - name: حاسبة التوكنز (التلوين والمحسّن)
+        run: node scripts/test-tokens-x.mjs

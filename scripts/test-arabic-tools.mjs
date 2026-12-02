@@ -17,6 +17,7 @@ eq('ترقيم', fixPunctuation('مرحبا , كيف حالك ?'), 'مرحبا،
 eq('ترقيم أرقام', fixPunctuation('السعر 1,500 ريال'), 'السعر 1,500 ريال');
 eq('SMS عربي 70', smsCount('س'.repeat(70)).parts, 1);
 eq('SMS عربي 71', smsCount('س'.repeat(71)).parts, 2);
+eq('PDF توحيد', fixPdfText('کتاب کبیر'), 'كتاب كبير');
 eq('SMS لاتيني', smsCount('a'.repeat(160)).parts, 1);
 
 if (bad.length) { console.error('فشل:\n' + bad.join('\n')); process.exit(1); }

@@ -53,6 +53,9 @@ export function isReversed(text) {
   return reversed > normal;
 }
 
+// ی ک ہ ے ھ ۀ ← ي ك ه ي ه ة
+const UNIFY = { 'ی': 'ي', 'ک': 'ك', 'ہ': 'ه', 'ے': 'ي', 'ھ': 'ه', 'ۀ': 'ة' };
+
 const MIRROR = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '«': '»', '»': '«' };
 
 // يقلب السطر كاملاً، ثم يرجع الأرقام والكلمات اللاتينية لترتيبها لأنها تُكتب من اليسار.
@@ -64,7 +67,7 @@ function reverseLine(line) {
 /**
  * يصلح نصاً عربياً منسوخاً من PDF.
  * @param {string} text
- * @param {{reverse?: boolean|'auto'}} [options] reverse: 'auto' (الافتراضي) يكتشف القلب بنفسه.
+ * @param {{reverse?: boolean|'auto', unify?: boolean}} [options] reverse: 'auto' (الافتراضي) يكتشف القلب بنفسه. unify: يوحّد الحروف الفارسية (ی ک) إلى العربية (الافتراضي نعم).
  * @returns {string}
  */
 export function fixPdfText(text, options = {}) {
@@ -73,6 +76,8 @@ export function fixPdfText(text, options = {}) {
   // القلب قبل فك الأشكال، حتى تبقى «ﻻ» حرفاً واحداً وما تنقلب إلى «ال».
   if (rev) s = s.split('\n').map(reverseLine).join('\n');
   if (PRESENTATION.test(s)) s = s.replace(PRESENTATION_G, (c) => c.normalize('NFKC'));
+  // حروف فارسية وأوردية تطلع من الأنظمة القديمة والتعرف الضوئي وتشبه العربي لكنها تخرب البحث.
+  if (options.unify !== false) s = s.replace(/[یکہےھۀ]/g, (c) => UNIFY[c]);
   // بعض البرامج تحط مسافة بين كل حرف: نشيلها لو أغلب الكلمات حرف واحد.
   return s.split('\n').map(joinSpaced).join('\n');
 }
