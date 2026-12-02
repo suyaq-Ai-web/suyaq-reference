@@ -3,6 +3,7 @@ import HOW, { CHECKED as HOW_DATE } from './how.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import PITFALLS from './pitfalls.mjs';
+import { assetVersion } from './asset-version.mjs';
 
 // أوزان التقدير: انحدار خطي على 349 مقطعاً من مكتبة سِياق، مقيسة بالمُرمِّز الفعلي لكل ترميز.
 // الترتيب: [حروف عربية، مسافات، أرقام، حروف لاتينية، رموز وتشكيل، أسطر جديدة]
@@ -304,7 +305,7 @@ document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('cl
   const io = (ph, ex) => `<label for="in">النص</label><textarea id="in" dir="auto" placeholder="${esc(ph)}"></textarea>${ex}<label for="out">الناتج</label><textarea id="out" dir="auto" readonly></textarea><div><button class="btn pri" type="button" id="copy">نسخ الناتج</button> <button class="btn" type="button" id="clear">مسح</button></div><div id="msg" role="status"></div>`;
   const arPage = ({ slug, tool, name, title, description, lead, inner, how }) => add(`/tools/${slug}/`, {
     title: `${title} | ${NAME}`, description,
-    body: `${crumb(`<a href="/tools/">الأدوات</a> / ${name}`)}<h1>${title}</h1><p class="lead">${lead}</p>${arCss}<div class="ar" data-ar="${tool}">${inner}</div><noscript><p class="lead">هذه الأداة تحتاج تفعيل جافاسكربت.</p></noscript><h2>كيف تعمل؟</h2>${how}<p class="lead">كل المعالجة داخل متصفحك، ولا يُرسل نصك إلى أي خادم.</p><p class="lead"><a href="/tools/keyboard/">الكيبورد الغلط</a> · <a href="/tools/franco/">فرانكو إلى عربي</a> · <a href="/tools/pdf-text/">نص PDF</a> · <a href="/tools/punctuation/">الترقيم</a> · <a href="/tools/sms/">رسائل SMS</a> · <a href="/tools/">كل الأدوات</a></p><script type="module" src="/arabic/ui.js"></script>`,
+    body: `${crumb(`<a href="/tools/">الأدوات</a> / ${name}`)}<h1>${title}</h1><p class="lead">${lead}</p>${arCss}<div class="ar" data-ar="${tool}">${inner}</div><noscript><p class="lead">هذه الأداة تحتاج تفعيل جافاسكربت.</p></noscript><h2>كيف تعمل؟</h2>${how}<p class="lead">كل المعالجة داخل متصفحك، ولا يُرسل نصك إلى أي خادم.</p><p class="lead"><a href="/tools/keyboard/">الكيبورد الغلط</a> · <a href="/tools/franco/">فرانكو إلى عربي</a> · <a href="/tools/pdf-text/">نص PDF</a> · <a href="/tools/punctuation/">الترقيم</a> · <a href="/tools/sms/">رسائل SMS</a> · <a href="/tools/">كل الأدوات</a></p><script type="module" src="/arabic/ui.js?v=${assetVersion('arabic')}"></script>`,
   });
   arPage({
     slug: 'keyboard', tool: 'keyboard', name: 'الكيبورد الغلط',
@@ -392,7 +393,7 @@ var PR=${JSON.stringify(PRICES)};
 var now=new Date().toISOString().slice(0,10);PR.forEach(function(m,i){var o=document.createElement('option'),late=m[3]&&now>=m[3];o.value=i;o.textContent=m[0]+' — $'+(late?m[4]:m[1])+' / $'+(late?m[5]:m[2]);$('m').appendChild(o)});
 $('m').onchange=function(){var m=PR[this.value];if(!m){$('p').value='';$('po').value=''}else{var late=m[3]&&now>=m[3];$('p').value=late?m[4]:m[1];$('po').value=late?m[5]:m[2]}run()};
 ['p','po'].forEach(function(i){$(i).addEventListener('input',function(){$('m').value=''})});
-['t','e','p','n','po','to'].forEach(function(i){$(i).addEventListener('input',run)});run()})()</script><script src="/tokens-x.js" defer></script>`,
+['t','e','p','n','po','to'].forEach(function(i){$(i).addEventListener('input',run)});run()})()</script><script src="/tokens-x.js?v=${assetVersion('tokens-x.js')}" defer></script>`,
   });
 
 

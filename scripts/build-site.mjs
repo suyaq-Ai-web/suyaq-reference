@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import EXAMPLES from './examples.mjs';
 import PITFALLS from './pitfalls.mjs';
+import { assetVersion, stampImports } from './asset-version.mjs';
 const PITFALL = Object.fromEntries(PITFALLS.flatMap(([key, title, , ids]) => ids.map((id) => [id, [key, title]])));
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -264,6 +265,7 @@ if (fs.existsSync(src)) write(f, fs.readFileSync(src, 'utf8').replace(/^\uFEFF/,
 }
 fs.copyFileSync(path.join(ROOT, 'public', 'og.png'), path.join(DIST, 'og.png'));
 for (const dir of ['fonts', 'og', 'launch', 'arabic']) if (fs.existsSync(path.join(ROOT, 'public', dir))) fs.cpSync(path.join(ROOT, 'public', dir), path.join(DIST, dir), { recursive: true });
+stampImports(path.join(DIST, 'arabic'), assetVersion('arabic'));
 // favicon.ico: ملف ICO يحتوي صورة PNG 32×32 (المصدر نص base64 في public لأن المستودع يُحرَّر نصياً)
 {
   const png = Buffer.from(fs.readFileSync(path.join(ROOT, 'public', 'favicon-32.png.b64'), 'utf8').trim(), 'base64');
