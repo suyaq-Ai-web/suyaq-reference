@@ -42,3 +42,5 @@ jobs:
         run: node scripts/test-arabic-tools.mjs
       - name: حاسبة التوكنز (التلوين والمحسّن)
         run: node scripts/test-tokens-x.mjs
+      - name: بحث المكتبة بالعامية
+        run: node scripts/test-search.mjs

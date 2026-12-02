@@ -314,6 +314,7 @@ body.lock .foot{display:none}
 <script src="/stats.js"></script>
 <script src="/v.js" defer></script>
 <script src="/ask.js" defer></script>
+<script src="/search.js?v=__SEARCHV__"></script>
 <script>
 (function(){var c=document.getElementById('chips'),p=document.getElementById('cprev'),n=document.getElementById('cnext');if(!c)return;var upd=function(){var x=Math.abs(c.scrollLeft),max=c.scrollWidth-c.clientWidth;p.hidden=x<4;n.hidden=max<4||x>max-4};var go=function(d){c.scrollBy({left:d*Math.max(160,c.clientWidth*0.7),behavior:'smooth'})};n.onclick=function(){go(-1)};p.onclick=function(){go(1)};c.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(function(){setTimeout(upd,50)}).observe(c,{childList:true});if(window.ResizeObserver)new ResizeObserver(upd).observe(c);setTimeout(upd,300)})();
 (function(){var f=document.getElementById('feat'),p=document.getElementById('fprev'),n=document.getElementById('fnext');if(!f)return;var upd=function(){var x=Math.abs(f.scrollLeft),max=f.scrollWidth-f.clientWidth;p.hidden=x<4;n.hidden=x>max-4};var go=function(d){f.scrollBy({left:d*Math.max(200,f.clientWidth*0.8),behavior:'smooth'})};n.onclick=function(){go(-1)};p.onclick=function(){go(1)};f.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();setTimeout(upd,400)})();
@@ -347,33 +348,13 @@ const st={type:'code',cat:'',q:'',sel:null,fmt:'text',vals:{},fav:(a=>Array.isAr
 const clip=t=>new Promise((res,rej)=>{const fb=()=>{try{const a=el('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0;top:0';document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();r?res():rej()}catch(e){rej(e)}};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(res,fb);else fb()});
 const toast=m=>{const t=$('toast');t.textContent=m;t.className='s';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',1700)};
 
-/* البحث: كل كلمة يجب أن تطابق، مع تسامح بحرف واحد للكلمات الطويلة */
-function near(w,txt){
-  if(txt.includes(w))return true;
-  if(w.length<4)return false;
-  for(const t of txt.split(/[^\p{L}\p{N}]+/u)){if(Math.abs(t.length-w.length)>1)continue;let i=0,j=0,e=0;while(i<w.length&&j<t.length){if(w[i]===t[j]){i++;j++}else{if(++e>1)break;if(w.length>t.length)i++;else if(w.length<t.length)j++;else{i++;j++}}}if(e+(w.length-i)+(t.length-j)<=1)return true}
-  return false;
-}
-function score(d,ws){
-  let s=0;
-  for(const w of ws){
-    if(d._t.includes(w))s+=d._t.startsWith(w)?12:8;
-    else if(d._c.includes(w))s+=5;
-    else if(d._d.includes(w))s+=4;
-    else if(d._b.includes(w))s+=2;
-    else if(near(w,d._t)||near(w,d._d))s+=1;
-    else return 0;
-  }
-  return s;
-}
-const words=()=>norm(st.q).split(/\s+/).filter(Boolean);
+/* البحث في search.js: يفهم العامية ويرتّب بالأقرب */
+const words=()=>st.q?SSearch.marks(st.q):[];
 function results(){
-  const ws=words();
-  let L=ws.length?DATA:DATA.filter(d=>st.type==='fav'?st.fav.includes(d.id):d.type===st.type);
-  if(ws.length&&st.type==='fav')L=L.filter(d=>st.fav.includes(d.id));
-  if(st.cat)L=L.filter(d=>d.cat===st.cat);
-  if(!ws.length)return L;
-  return L.map(d=>[d,score(d,ws)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  if(!st.q){const L=DATA.filter(d=>st.type==='fav'?st.fav.includes(d.id):d.type===st.type);return st.cat?L.filter(d=>d.cat===st.cat):L}
+  let L=SSearch.search(DATA,st.q);
+  if(st.type==='fav')L=L.filter(d=>st.fav.includes(d.id));
+  return st.cat?L.filter(d=>d.cat===st.cat):L;
 }
 function hlText(node,txt){
   const ws=words().filter(w=>w.length>1);

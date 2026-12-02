@@ -91,6 +91,7 @@ DATA.forEach((d) => (byCat[d.cat] ||= []).push(d));
 const catNames = Object.keys(byCat);
 
 let app = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/^\uFEFF/, '');
+app = app.replace('__SEARCHV__', assetVersion('search.js'));
 const homeTitle = `${NAME} | أنشئ موقعك أو تطبيقك مجاناً بالذكاء الاصطناعي وشوف شكله`;
 const nPrompts = DATA.filter((d) => d.type === 'prompt').length;
 const homeDesc = `أنشئ موقعك أو تطبيقك مجاناً وشوف كيف شكله. ومعه ${nPrompts} برومبتاً و${DATA.length - nPrompts} كوداً بالعربية، وأدوات مجانية لإطلاق تطبيقك.`;
@@ -150,8 +151,8 @@ write('guide/index.html', page({ title: `طريقة استخدام البروم�
 
 // ---------- صفحة لكل عنصر ----------
 // أدوات تفيد من يستخدم البرومبت
-const TOOLNAMES = { tafqit: 'تفقيط المبلغ', vat: 'حاسبة الضريبة', whatsapp: 'رابط واتساب', mask: 'إخفاء البيانات الحساسة', zatca: 'رمز QR للفاتورة' };
-const HELPERS = { 're-ad': ['tafqit', 'whatsapp'], 're-reply': ['mask', 'whatsapp'], 're-compare': ['tafqit'], 'price-quote': ['vat', 'tafqit', 'zatca'], 'whatsapp-biz': ['whatsapp'], 'reply-complaint': ['mask'], 'saudi-reply': ['mask'], 'cs-policy': ['mask'], 'cs-triage': ['mask'], 'followup-email': ['mask'], 'apology-msg': ['mask'], 'product-description': ['whatsapp', 'vat'], 'ad': ['whatsapp'] };
+const TOOLNAMES = { tafqit: 'تفقيط المبلغ', vat: 'حاسبة الضريبة', whatsapp: 'رابط واتساب', mask: 'إخفاء البيانات الحساسة', zatca: 'رمز QR للفاتورة', sms: 'حاسبة رسائل SMS', punctuation: 'الترقيم العربي', franco: 'فرانكو إلى عربي', 'pdf-text': 'إصلاح نص PDF', keyboard: 'الكيبورد الغلط', 'token-calculator': 'حاسبة التوكنز وتلوينها' };
+const HELPERS = { 're-ad': ['tafqit', 'whatsapp'], 're-reply': ['mask', 'whatsapp'], 're-compare': ['tafqit'], 'price-quote': ['vat', 'tafqit', 'zatca'], 'whatsapp-biz': ['whatsapp', 'sms'], 'reply-complaint': ['mask'], 'saudi-reply': ['mask'], 'cs-policy': ['mask'], 'cs-triage': ['mask'], 'followup-email': ['mask'], 'apology-msg': ['mask', 'sms'], 'product-description': ['whatsapp', 'vat'], 'ad': ['whatsapp', 'sms'], 'ad-campaign': ['sms'], 'ed-parent': ['sms'], 'otp-login-code-javascript': ['sms'], 'proofread-ar': ['punctuation'], 'email-formal': ['punctuation'], 'arabizi-to-arabic': ['franco'], 'dl-arabizi': ['franco'], 'arabic-pdf-print': ['pdf-text'], 'arabic-rag-chunking': ['pdf-text', 'token-calculator'], 'read-utf8-arabic-file': ['pdf-text'], 'mini-arabic-search': ['pdf-text'], 'llm-cost': ['token-calculator'], 'remove-tashkeel': ['token-calculator'] };
 write('api/v1/search.json', JSON.stringify(DATA.map((d) => ({ id: d.id, title: d.title, en: d.en || null, type: d.type, category: d.cat, language: d.lang || 'ar', description: d.desc }))));
 for (const id of Object.keys(HELPERS)) if (!DATA.some((d) => d.id === id)) throw new Error('برومبت غير موجود في روابط الأدوات: ' + id);
 const LIVE = { 'tafqit-sar': 'tafqit', 'validate-saudi-iban': 'iban', 'saudi-phone-normalize': 'saudi-phone', 'laravel-saudi-phone-rule': 'saudi-phone', 'validate-saudi-id': 'saudi-id', 'zatca-qr-tlv': 'zatca', 'arabic-normalize-javascript': 'normalize', 'arabic-normalize-python': 'normalize', 'hijri-date': 'hijri' };
@@ -180,7 +181,7 @@ ${LIVE[d.id] ? `<p><a class="btn pri" href="/tools/${LIVE[d.id]}/">جرّبه م
 ${vars.length ? `<h2>املأ المتغيرات</h2><style>.vf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 0 18px}.vf label{display:block;font-size:13px;margin-bottom:4px;opacity:.8}.vf textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:9px;padding:8px 12px}#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);background:#17171c;border:1px solid #2a2a33;color:#4ade9e;padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}#toast.s{opacity:1;transform:translate(-50%,0)}</style><div class="vf" id="vf">${vars.map((v, i) => `<div><label for="v${i}">${esc(v)}</label>${SUGGESTIONS[v] ? `<input id="v${i}" data-k="${esc(v)}" list="dl${i}" placeholder="اختر أو اكتب…" style="width:100%;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.4);border-radius:9px;padding:8px 12px"><datalist id="dl${i}">${SUGGESTIONS[v].map((o) => `<option value="${esc(o)}">`).join('')}</datalist>` : `<textarea id="v${i}" data-k="${esc(v)}" rows="${/المدخل|النص|الكود/.test(v) ? 4 : 1}" placeholder="…"></textarea>`}</div>`).join('')}</div>` : ''}
 <pre id="body" ${isP ? 'class="ar"' : 'dir="ltr"'}${vars.length ? ` data-src="${esc(d.body)}"` : ''}><code>${isP ? esc(d.body) : isoAr(esc(d.body))}</code></pre><div id="toast" role="status"></div>
 <button class="btn pri" id="cp" type="button">نسخ</button><a class="btn" href="/#${d.id}">جرّبه في المكتبة التفاعلية</a>${isP ? '<a class="btn" id="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">جرّب في ChatGPT</a><a class="btn" id="cl" href="https://claude.ai/new" target="_blank" rel="noopener">جرّب في Claude</a><a class="btn" id="gm" href="https://gemini.google.com/app" target="_blank" rel="noopener">جرّب في Gemini</a>' : ''}<button class="btn" id="sh" type="button">مشاركة</button>
-${HELPERS[d.id] ? `<p class="lead">أدوات تفيدك مع هذا البرومبت: ${HELPERS[d.id].map((t) => `<a href="/tools/${t}/">${TOOLNAMES[t]}</a>`).join(' · ')}</p>` : ''}
+${HELPERS[d.id] ? `<p class="lead">أدوات تفيدك مع هذا ${d.type === 'prompt' ? 'البرومبت' : 'الكود'}: ${HELPERS[d.id].map((t) => `<a href="/tools/${t}/">${TOOLNAMES[t]}</a>`).join(' · ')}</p>` : ''}
 ${d.note ? `<p class="lead"><b>انتبه:</b> ${esc(d.note)}</p>` : ''}
 ${exHtml}
 ${vars.length ? `<h2>المتغيرات</h2><p class="lead">يحتوي على: ${vars.map((v) => `<code>{{${esc(v)}}}</code>`).join('، ')} — استبدلها بمدخلاتك.</p>` : ''}
@@ -259,7 +260,7 @@ write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 write('rss.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${NAME} — ${TAGLINE}</title><link>${SITE}/</link><description>${esc(homeDesc)}</description><language>ar</language>\n${DATA.slice(0, 50).map((d) => `<item><title>${esc(d.title)}</title><link>${SITE}${d.url}</link><guid>${SITE}${d.url}</guid><description>${esc(d.desc)}</description><category>${esc(d.cat)}</category></item>`).join('\n')}\n</channel></rss>\n`);
 write('404.html', page({ title: `الصفحة غير موجودة | ${NAME}`, description: 'الصفحة المطلوبة غير موجودة.', path: '/404.html', body: `<h1>الصفحة غير موجودة</h1><p class="lead">ربما تغيّر الرابط. <a href="/">ارجع إلى المكتبة</a>.</p>` }).replace('content="index,follow,max-snippet:-1,max-image-preview:large"', 'content="noindex"'));
 for (const f of ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(DIST, f));
-for (const f of ['favicon.svg', 'site.webmanifest', 'stats.js', 'v.js', 'ask.js', 'tokens-x.js']) {
+for (const f of ['favicon.svg', 'site.webmanifest', 'stats.js', 'v.js', 'ask.js', 'tokens-x.js', 'search.js']) {
 const src = path.join(ROOT, 'public', f);
 if (fs.existsSync(src)) write(f, fs.readFileSync(src, 'utf8').replace(/^\uFEFF/, ''));
 }

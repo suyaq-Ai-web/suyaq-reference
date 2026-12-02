@@ -10,7 +10,7 @@
     "validate": "node scripts/validate-prompts.mjs",
     "build": "node scripts/build-site.mjs && node scripts/audit-site.mjs",
     "audit": "node scripts/audit-site.mjs",
-    "verify": "node scripts/verify-codes.mjs && node scripts/test-live-tools.mjs && node scripts/test-files-bot.mjs && node scripts/test-mask.mjs && node scripts/test-store-bot.mjs && node scripts/test-ask.mjs && node scripts/test-architect.mjs && node scripts/test-preview.mjs && node scripts/test-launch.mjs && node scripts/test-arabic-tools.mjs && node scripts/test-tokens-x.mjs",
+    "verify": "node scripts/verify-codes.mjs && node scripts/test-live-tools.mjs && node scripts/test-files-bot.mjs && node scripts/test-mask.mjs && node scripts/test-store-bot.mjs && node scripts/test-ask.mjs && node scripts/test-architect.mjs && node scripts/test-preview.mjs && node scripts/test-launch.mjs && node scripts/test-arabic-tools.mjs && node scripts/test-tokens-x.mjs && node scripts/test-search.mjs",
     "mcp": "node mcp/server.mjs",
     "preview": "npx serve dist"
   },
