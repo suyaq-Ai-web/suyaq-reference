@@ -44,3 +44,5 @@ jobs:
         run: node scripts/test-tokens-x.mjs
       - name: بحث المكتبة بالعامية
         run: node scripts/test-search.mjs
+      - name: منظّف البيانات والمدقق الإملائي
+        run: node scripts/test-clean-spell.mjs
