@@ -40,7 +40,7 @@ function call(name, args = {}) {
     const id = REMOVED[args.id] || args.id;
     const d = DATA.find((x) => x.id === id);
     if (!d) throw new Error('لا يوجد عنصر بهذا المعرّف: ' + args.id);
-    return { id: d.id, title: d.title, titleEn: d.en || null, type: d.type, language: d.lang || 'ar', content: d.body, variables: [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))], note: d.note || null, license: 'MIT', url: `https://suyaq.com/p/${d.id}/` };
+    return { id: d.id, title: d.title, titleEn: d.en || null, type: d.type, language: d.lang || 'ar', content: d.body, variables: [...new Set([...d.body.matchAll(/\{\{(.+?)\}\}/g)].map((m) => m[1]))], note: d.note || null, license: d.type === 'code' ? 'MIT' : 'CC BY-NC 4.0', url: `https://suyaq.com/p/${d.id}/` };
   }
   throw new Error('أداة غير معروفة: ' + name);
 }

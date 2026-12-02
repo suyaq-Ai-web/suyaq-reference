@@ -3,7 +3,7 @@
 **مرجع المطوّر العربي للذكاء الاصطناعي** — 190 برومبتاً و80 كوداً عربياً جاهزة للنسخ والتجربة.
 *An Arabic developer reference: ready-to-use prompts and code snippets.*
 
-**الموقع:** https://suyaq.com · **الترخيص:** MIT
+**الموقع:** https://suyaq.com · **الترخيص:** الأكواد [MIT](LICENSE) · البرومبتات والنصوص [CC BY-NC 4.0](LICENSE-CONTENT.md) · الاستخدام التجاري: https://suyaq.com/business/
 
 ![سِياق](screenshot.png)
 

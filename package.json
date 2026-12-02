@@ -3,7 +3,7 @@
   "version": "2.1.0",
   "description": "سِياق — مرجع المطوّر العربي للذكاء الاصطناعي: برومبتات وأكواد عربية جاهزة",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE-CONTENT.md",
   "homepage": "https://suyaq.com",
   "repository": { "type": "git", "url": "git+https://github.com/suyaq-Ai-web/suyaq-reference.git" },
   "scripts": {
