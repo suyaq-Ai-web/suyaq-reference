@@ -72,7 +72,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .hero p b{color:var(--tx);font-weight:600}
 .search{position:relative}
 .search label{display:block;font-size:13.5px;color:var(--mu);margin-bottom:8px}
-.archf{margin-bottom:22px}.search label.buildh{font-size:clamp(19px,2vw,23px);font-weight:700;color:var(--tx);line-height:1.5;margin-bottom:10px;text-wrap:balance}.archf button{white-space:nowrap}.archf .sbox{border-color:var(--em)}.archf button{background:var(--em);color:var(--em-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:700;cursor:pointer}.archf small{display:block;margin-top:8px;font-size:13px;color:var(--fa)}
+.archf{margin-bottom:22px}.search label.buildh{font-size:clamp(19px,2vw,23px);font-weight:700;color:var(--tx);line-height:1.5;margin-bottom:10px;text-wrap:balance}.archf button{white-space:nowrap}.archf .sbox{border-color:var(--em)}.archf button{background:var(--em);color:var(--em-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:700;cursor:pointer}.archf small{display:block;margin-top:8px;font-size:13px;color:var(--fa)}.buildlink{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--em)}
 .sbox{display:flex;align-items:center;gap:10px;background:var(--s1);border:1.5px solid var(--ln2);border-radius:14px;padding:0 16px;height:58px;box-shadow:var(--shadow);transition:border-color .15s}
 .sbox:focus-within{border-color:var(--em)}
 .sbox input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font-size:17px}
@@ -251,6 +251,7 @@ body.lock .foot{display:none}
         <label class="buildh" for="idea">أنشئ موقعك أو تطبيقك مجاناً وشوف كيف شكله</label>
         <div class="sbox"><input id="idea" type="text" maxlength="600" placeholder="أبي تطبيق لغسيل السيارات مع دفع مدى" autocomplete="off"><button type="submit">أنشئ وشوف</button></div>
         <small>اكتب فكرتك، وتطلع لك واجهة أولية وكودها وخطة البناء. تُرسل فكرتك لنموذج على Cloudflare ولا نحفظها.</small>
+        <a class="buildlink" href="https://build.suyaq.com/">تطبيقك جاهز؟ ارفعه للآيفون بدون ماك، مجاناً ←</a>
       </form>
       <label for="q">أو ابحث في المكتبة</label>
       <div class="sbox" id="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="مراجعة كود، رد على عميل، تحويل لهجة…" autocomplete="off" spellcheck="false" aria-controls="items"><button class="sx" id="sx" type="button" aria-label="مسح البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><kbd>/</kbd></div>
@@ -260,6 +261,7 @@ body.lock .foot{display:none}
 </section>
 
 <nav class="feat" aria-label="مختارات للمطور"><div class="feat-wrap"><button class="fa prev" id="fprev" type="button" aria-label="السابق" hidden><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button class="fa next" id="fnext" type="button" aria-label="المزيد من المختارات"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><div class="feat-in" id="feat">
+  <a href="https://build.suyaq.com/"><b>سِياق للبناء</b><small>ارفع تطبيقك للآيفون بدون ماك</small><i>جديد</i></a>
   <a href="/launch/"><b>عدّة إطلاق التطبيق</b><small>أيقونة وصور وخصوصية</small><i>جديد</i></a>
   <a href="/how/"><b>كيف أسوي؟</b><small>مدى، واتساب، متجر، قوقل</small><i>اقرأ</i></a><a href="/architect/"><b>معمار سِياق</b><small>من فكرتك لخطة بناء</small><i>جرّبه</i></a>
   <a href="/tools/mask/"><b>إخفاء البيانات</b><small>قبل الذكاء الاصطناعي</small><i>جرّبها</i></a>
@@ -307,7 +309,7 @@ body.lock .foot{display:none}
 </section>
 </main>
 
-<footer class="foot" aria-label="روابط الموقع"><nav class="foot-in"><a href="/launch/">عدّة الإطلاق</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
+<footer class="foot" aria-label="روابط الموقع"><nav class="foot-in"><a href="/launch/">عدّة الإطلاق</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="https://build.suyaq.com/">سِياق للبناء</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
