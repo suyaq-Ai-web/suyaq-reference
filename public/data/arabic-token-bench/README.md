@@ -6,5 +6,5 @@
 - `results.json`: عدد التوكنز لكل نص بكل مُرمِّز، مع عدد الكلمات والحروف.
 - `measure.mjs`: السكربت (Node) الذي عدّ بمُرمِّزات Hugging Face وOpenAI. ALLaM عُدّ بمكتبة sentencepiece.
 
-الرخصة: CC BY-NC 4.0 بنسبتها إلى «سِياق (suyaq.com) — خليل الشمردل».
+الرخصة: CC BY-NC 4.0 بنسبتها إلى «سِياق (suyaq.com)».
 الصفحة وشرح الحدود: https://suyaq.com/tokens/arabic-tax/

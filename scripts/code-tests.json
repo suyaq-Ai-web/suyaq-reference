@@ -212,5 +212,11 @@
  },
  "detect-foreign-script-python": {
   "run": "print(foreign_chars(\"التشفير يحمي البيانات 保护 من القرصنة\"))\nprint(is_clean_arabic(\"الذكاء الاصطناعي (AI) يساعد\"))\nprint(is_clean_arabic(\"ответ على السؤال\"))"
+ },
+ "arabic-noise-test-python": {
+  "run": "q = \"ما عاصمة المملكة العربية السعودية؟\"\nprint(quick_spelling(q))\nprint(typos(q, seed=3))\nprint(franco(q))\nask = lambda t: \"الرياض\" if \"الرياض\" in t or \"عاصم\" in t else \"لا أعرف\"\nprint(accuracy(ask, [(q, [\"الرياض\"])]), accuracy(ask, [(q, [\"الرياض\"])], franco))"
+ },
+ "bot-honesty-test-python": {
+  "run": "questions = [\"ما رقم واتساب المتجر؟\", \"كم سعر القهوة اليمنية؟\"]\nask = lambda q: \"لا أعلم.\" if \"واتساب\" in q else \"سعرها 90 ريالاً.\"\nrate, suspect = honesty_report(ask, questions)\nprint(rate)\nprint(suspect)"
  }
 }
