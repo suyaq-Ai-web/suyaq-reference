@@ -287,7 +287,7 @@ const src = path.join(ROOT, 'public', f);
 if (fs.existsSync(src)) write(f, fs.readFileSync(src, 'utf8').replace(/^\uFEFF/, ''));
 }
 fs.copyFileSync(path.join(ROOT, 'public', 'og.png'), path.join(DIST, 'og.png'));
-for (const dir of ['fonts', 'og', 'launch', 'arabic']) if (fs.existsSync(path.join(ROOT, 'public', dir))) fs.cpSync(path.join(ROOT, 'public', dir), path.join(DIST, dir), { recursive: true });
+for (const dir of ['fonts', 'og', 'launch', 'arabic', 'data']) if (fs.existsSync(path.join(ROOT, 'public', dir))) fs.cpSync(path.join(ROOT, 'public', dir), path.join(DIST, dir), { recursive: true });
 stampImports(path.join(DIST, 'arabic'), assetVersion('arabic'));
 // favicon.ico: ملف ICO يحتوي صورة PNG 32×32 (المصدر نص base64 في public لأن المستودع يُحرَّر نصياً)
 {
