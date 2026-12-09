@@ -1,0 +1,122 @@
+{
+ "date": "2026-12-09",
+ "labels": [
+  "فصحى",
+  "لهجة سعودية",
+  "فصحى مع التشكيل",
+  "الإنجليزية (ترجمة الجملة)",
+  "فقرة عربية",
+  "الفقرة نفسها بالإنجليزية",
+  "أرقام مشرقية",
+  "أرقام 0-9"
+ ],
+ "ref": {
+  "o200k": [
+   15,
+   14,
+   46,
+   14,
+   54,
+   36,
+   35,
+   24
+  ],
+  "cl100k": [
+   34,
+   30,
+   62,
+   14,
+   131,
+   36,
+   73,
+   37
+  ]
+ },
+ "models": [
+  {
+   "key": "allam",
+   "name": "ALLaM 7B",
+   "repo": "humain-ai/ALLaM-7B-Instruct-preview",
+   "license": "Apache 2.0",
+   "how": "sentencepiece",
+   "counts": [
+    10,
+    10,
+    30,
+    14,
+    39,
+    37,
+    34,
+    34
+   ]
+  },
+  {
+   "key": "nemo",
+   "name": "Mistral Nemo",
+   "repo": "mistralai/Mistral-Nemo-Instruct-2407",
+   "license": "Apache 2.0",
+   "how": "tokenizer.json",
+   "counts": [
+    14,
+    14,
+    38,
+    14,
+    48,
+    36,
+    37,
+    37
+   ]
+  },
+  {
+   "key": "falcon",
+   "name": "Falcon-H1 7B",
+   "repo": "tiiuae/Falcon-H1-7B-Instruct",
+   "license": "Falcon LLM License",
+   "how": "tokenizer.json",
+   "counts": [
+    16,
+    15,
+    40,
+    14,
+    51,
+    36,
+    37,
+    35
+   ]
+  },
+  {
+   "key": "fanar",
+   "name": "Fanar 1 9B",
+   "repo": "QCRI/Fanar-1-9B-Instruct",
+   "license": "Apache 2.0",
+   "how": "tokenizer.json",
+   "counts": [
+    17,
+    14,
+    46,
+    14,
+    60,
+    38,
+    33,
+    36
+   ]
+  },
+  {
+   "key": "qwen",
+   "name": "Qwen 2.5 / Qwen 3",
+   "repo": "Qwen/Qwen3-8B",
+   "license": "Apache 2.0",
+   "how": "tokenizer.json",
+   "counts": [
+    20,
+    19,
+    60,
+    14,
+    68,
+    36,
+    58,
+    36
+   ]
+  }
+ ]
+}

@@ -193,5 +193,24 @@
  },
  "bot-from-files-whatsapp-telegram-javascript": {
   "run": "const info = `غسيل السيارة الصغيرة 40 ريال، والكبيرة 60 ريال.\n\nأوقات الدوام من 8 الصبح إلى 11 الليل كل يوم.\n\nالإلغاء مجاني قبل الموعد بساعتين.`;\nconst askModel = async (system) => 'من المعلومات: ' + system.split('<معلومات>\\n')[1].split('\\n')[0];\nconsole.log(await answer('كم غسيل السيارة الكبيرة؟', { info, askModel }));\nconsole.log(await answer('متى الدوام عندكم؟', { info, askModel }));\nconsole.log(await answer('هل تبيعون كفرات؟', { info, askModel }));\nconst sent = [];\nconst env = { TG_SECRET: 's', TG_TOKEN: 't', WA_APP_SECRET: 'app', WA_VERIFY: 'v', WA_TOKEN: 'w', WA_PHONE_ID: '1', WA_VERSION: 'v23.0' };\nconst opts = { info, askModel, http: async (u, o) => sent.push(JSON.parse(o.body)) };\nconst tg = new Request('https://x/tg', { method: 'POST', headers: { 'x-telegram-bot-api-secret-token': 's' }, body: JSON.stringify({ message: { chat: { id: 5 }, text: 'كيف الإلغاء؟' } }) });\nconsole.log((await telegram(tg, env, opts)).status, sent[0].text);\nconst raw = JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ from: '966551234567', type: 'text', text: { body: 'متى الدوام؟' } }] } }] }] });\nconst sig = 'sha256=' + (await import('node:crypto')).createHmac('sha256', 'app').update(raw).digest('hex');\nconst wa = (h) => new Request('https://x/wa', { method: 'POST', headers: { 'x-hub-signature-256': h }, body: raw });\nconsole.log((await whatsapp(wa(sig), env, opts)).status, sent[1].text.body);\nconsole.log((await whatsapp(wa('sha256=bad'), env, opts)).status);"
+ },
+ "zod-arabic-json-schema": {
+  "run": "console.log(JSON.stringify(parseModelJson('تمام، هذا الحجز:\\n```json\\n{\"name\":\"أبو فهد\",\"city\":\"سكاكا\",\"phone\":\"٠٥٥٥ ١٢٣ ٤٥٦\",\"date\":\"2026-12-10\"}\\n```')));\nconsole.log(JSON.stringify(parseModelJson('{\"name\":\"س\",\"city\":\"\",\"phone\":\"123\",\"date\":\"غداً\"}')));\nconsole.log(JSON.stringify(parseModelJson('ما قدرت أفهم الطلب')));\nconsole.log(Object.keys((bookingJsonSchema as { properties: object }).properties).join(', '));",
+  "needs": "zod"
+ },
+ "pydantic-arabic-json-schema": {
+  "run": "ok, errs = parse_model_json('تمام، هذا الحجز:\\n```json\\n{\"name\":\"أبو فهد\",\"city\":\"سكاكا\",\"phone\":\"٠٥٥٥ ١٢٣ ٤٥٦\",\"date\":\"2026-12-10\"}\\n```')\nprint(ok.model_dump_json(), errs)\nprint(parse_model_json('{\"name\":\"س\",\"city\":\"\",\"phone\":\"123\",\"date\":\"غداً\"}')[1])\nprint(parse_model_json(\"ما قدرت أفهم الطلب\")[1])\nprint(\", \".join(booking_json_schema[\"properties\"]))",
+  "needs": "pydantic"
+ },
+ "llm-json-repair-loop": {
+  "run": "class Order(BaseModel):\n    item: str\n    qty: int\n\n\nreplies = iter([\"ما فهمت\", '{\"item\": \"قهوة\", \"qty\": \"اثنين\"}', '```json\\n{\"item\": \"قهوة\", \"qty\": 2}\\n```'])\ncalls = []\n\n\ndef fake_llm(message):\n    calls.append(message)\n    return next(replies)\n\n\nprint(ask_json(fake_llm, \"اطلب لي قهوتين\", Order))\nprint(len(calls), \"طلبات\")\nprint(calls[1].splitlines()[0])\nprint(calls[2].splitlines()[0])",
+  "needs": "pydantic"
+ },
+ "zod-llm-tool-definition": {
+  "run": "console.log(JSON.stringify(orderStatus.anthropic));\nconsole.log(Object.keys(orderStatus.openai.function).join(', '));\nconsole.log(JSON.stringify(orderStatus.call({ order_id: '١٢٣٤٥٦' })));\nconsole.log(JSON.stringify(orderStatus.call({ order_id: 'abc' })));",
+  "needs": "zod"
+ },
+ "detect-foreign-script-python": {
+  "run": "print(foreign_chars(\"التشفير يحمي البيانات 保护 من القرصنة\"))\nprint(is_clean_arabic(\"الذكاء الاصطناعي (AI) يساعد\"))\nprint(is_clean_arabic(\"ответ على السؤال\"))"
  }
 }

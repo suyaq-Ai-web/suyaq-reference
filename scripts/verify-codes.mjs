@@ -12,7 +12,10 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'), ctx);
 const DATA = ctx.window.DATA;
 const TESTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'code-tests.json'), 'utf8'));
 const has = (cmd) => { try { execFileSync(cmd, ['--version'], { stdio: 'ignore', shell: process.platform === 'win32' && cmd === 'dart' }); return true; } catch { return false; } };
-const python = has('python3') ? 'python3' : 'python';
+const python = process.env.SUYAQ_PYTHON || (has('python3') ? 'python3' : 'python');
+// أكواد تحتاج مكتبة خارجية (zod وpydantic) لا نثبّتها في CI: تُشغَّل محلياً بـ SUYAQ_NODE_MODULES (مجلد node_modules فيه zod) و SUYAQ_PYTHON (بايثون فيه pydantic)، وإلا تُخطّى.
+const hasPython = (mod) => { try { execFileSync(python, ['-c', 'import ' + mod], { stdio: 'ignore' }); return true; } catch { return false; } };
+const hasNodeModule = (mod) => !!process.env.SUYAQ_NODE_MODULES && fs.existsSync(path.join(process.env.SUYAQ_NODE_MODULES, mod));
 const dart = has('dart');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'suyaq-'));
 let ok = 0, skipped = 0;
@@ -20,6 +23,11 @@ const failed = [], differs = [];
 for (const [id, t] of Object.entries(TESTS)) {
   const d = DATA.find((x) => x.id === id);
   if (!d) { failed.push(`${id}: العنصر غير موجود`); continue; }
+  if (t.needs === 'pydantic' && !hasPython('pydantic')) { skipped++; continue; }
+  if (t.needs === 'zod') {
+    if (!hasNodeModule('zod')) { skipped++; continue; }
+    if (!fs.existsSync(path.join(tmp, 'node_modules'))) fs.symlinkSync(process.env.SUYAQ_NODE_MODULES, path.join(tmp, 'node_modules'), 'junction');
+  }
   let cmd, args, file;
   const write = (name, text) => { file = path.join(tmp, name); fs.writeFileSync(file, text); };
   if (d.lang === 'Python') { write(id + '.py', 'import sys\nsys.stdout.reconfigure(encoding="utf-8")\n' + d.body + '\n' + t.run + '\n'); cmd = python; args = ['-X', 'utf8', file]; }
