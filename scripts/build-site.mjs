@@ -139,7 +139,7 @@ ${FONT}
 <main id="main" tabindex="-1">
 ${body}
 </main>
-<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="https://build.suyaq.com/">سِياق للبناء</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
+<footer aria-label="روابط الموقع"><nav><a href="/">المكتبة</a><a href="/launch/">عدّة الإطلاق</a><a href="/how/">كيف أسوي</a><a href="/architect/">المعمار</a><a href="/tools/">الأدوات</a><a href="/learn/">تعلّم</a><a href="/pitfalls/">أخطاء شائعة</a><a href="/datasets/">بيانات وتقييم</a><a href="/faq/">الأسئلة</a><a href="/api/">API</a><a href="/mcp/">MCP</a><a href="/business/">للشركات</a><a href="/about/" rel="author">من نحن</a><a href="/privacy/">الخصوصية</a><a href="/models/">النماذج</a><a href="/blog/">مقالات</a><a href="/terms/">الشروط</a><a href="/updates/">الجديد</a><a href="/suggest/">اقترح برومبت</a></nav></footer>
 <script src="/v.js" defer></script>
 <script src="/ask.js" defer></script>
 </body>
